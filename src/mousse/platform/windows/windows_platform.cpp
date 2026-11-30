@@ -19,19 +19,64 @@
 #include "mousse/platform/windows/windows_window.hpp"
 
 
+/// @brief Name of the registered Win32 window class.
 constexpr const wchar_t* WINDOW_CLASS_NAME = L"MousseWindowClass";
 
+/// @brief Handles messages sent to a Mousse window.
+/// @param window_handle_ is the receiving window.
+/// @param message_ is the message, e.g. @c WM_CLOSE.
+/// @param wparam_ is the first message parameter.
+/// @param lparam_ is the second message parameter.
+/// @return @c 0 if handled here, otherwise the result of @c DefWindowProcW.
 LRESULT CALLBACK
 win32_window_procedure(HWND window_handle_, UINT message_, WPARAM wparam_, LPARAM lparam_);
 
+/// @brief Updates the key state from a Win32 key message.
+/// @param keyboard_ is the @ref PlatformKeyboard to update.
+/// @param message_ is one of @c WM_KEYDOWN, @c WM_KEYUP, @c WM_SYSKEYDOWN, @c WM_SYSKEYUP.
+/// @param lparam_ is the message's @c lParam.
 void win32_process_keyboard(PlatformKeyboard& keyboard_, UINT message_, LPARAM lparam_);
+
+/// @brief Translates a scancode into a @ref KeyCode.
+/// @param scancode_ is the hardware scancode.
+/// @param is_extended_ is @c true for extended keys.
+/// @return The @ref KeyCode, or @c KeyCode::Unknown if unmapped.
 [[nodiscard]] KeyCode win32_translate_scancode(u32 scancode_, bool is_extended_);
+
 
 std::expected<std::unique_ptr<Platform>, Error> Platform::create(PlatformCreateInfo create_info_)
 {
     return WindowsPlatform::create(std::move(create_info_));
 }
 
+std::expected<void, Error> Platform::milk_messages()
+{
+    MSG message{};
+    while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
+    {
+        if (message.message == WM_QUIT)
+        {
+            m_shutdown_request = true;
+        }
+
+        switch (message.message)
+        {
+            case WM_KEYDOWN:
+            case WM_KEYUP:
+            case WM_SYSKEYDOWN:
+            case WM_SYSKEYUP:
+                win32_process_keyboard(m_keyboard, message.message, message.lParam);
+                break;
+            default:
+                break;
+        }
+
+        TranslateMessage(&message);
+        DispatchMessageW(&message);
+    }
+
+    return {};
+}
 
 std::expected<std::unique_ptr<Platform>, Error>
 WindowsPlatform::create(PlatformCreateInfo create_info_)
@@ -87,35 +132,6 @@ std::expected<void, Error> WindowsPlatform::register_window_class()
     {
         Log::fatal("failed to register the window class");
         return std::unexpected(Error::CreationFailed);
-    }
-
-    return {};
-}
-
-std::expected<void, Error> Platform::milk_messages()
-{
-    MSG message{};
-    while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
-    {
-        if (message.message == WM_QUIT)
-        {
-            m_shutdown_request = true;
-        }
-
-        switch (message.message)
-        {
-            case WM_KEYDOWN:
-            case WM_KEYUP:
-            case WM_SYSKEYDOWN:
-            case WM_SYSKEYUP:
-                win32_process_keyboard(m_keyboard, message.message, message.lParam);
-                break;
-            default:
-                break;
-        }
-
-        TranslateMessage(&message);
-        DispatchMessageW(&message);
     }
 
     return {};

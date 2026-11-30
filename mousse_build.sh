@@ -7,8 +7,13 @@ protocol_folder="$project_folder/src/mousse/platform/linux/wayland/protocols"
 protocol_object_folder="$build_folder/protocol_objects"
 
 warning_flags=(-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef -Werror)
-sanitizer_flags=(-fsanitize=address,undefined)
 compile_flags=(-std=c++23 -g -O0 "-fmacro-prefix-map=$project_folder/src/=")
+
+# ASan is opt-in (mousse_build.sh asan), it replaces operator new and disables the memory tracker
+sanitizer_flags=()
+if [[ "${1:-}" == "asan" ]]; then
+    sanitizer_flags=(-fsanitize=address,undefined)
+fi
 
 # Stop a still running instance, otherwise the output file may be locked
 pkill -x mousse 2>/dev/null || true
@@ -25,8 +30,9 @@ for protocol_source in "$protocol_folder"/*-protocol.c; do
     protocol_objects+=("$protocol_object")
 done
 
-# Collect all .cpp files below src/ (null-separated, safe for spaces)
-mapfile -d '' sources < <(find "$project_folder/src" -name '*.cpp' -print0)
+# Collect all .cpp files below src/ except the Windows backend (null-separated, safe for spaces)
+mapfile -d '' sources < <(find "$project_folder/src" -name '*.cpp' \
+    -not -path '*/platform/windows/*' -print0)
 
 # shellcheck disable=SC2046
 if ! clang++ "${compile_flags[@]}" "${warning_flags[@]}" "${sanitizer_flags[@]}" \

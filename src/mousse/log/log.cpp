@@ -47,7 +47,7 @@ void Log::verbose(std::string_view message_, std::source_location location_)
     Log::log(message_, location_, LogSeverity::Verbose);
 }
 
-void Log::set_console_color(LogSeverity severity_)
+void Log::set_console_color([[maybe_unused]] LogSeverity severity_)
 {
 #if defined(MOUSSE_PLATFORM_WINDOWS)
     HANDLE console_handle = GetStdHandle(STD_OUTPUT_HANDLE);

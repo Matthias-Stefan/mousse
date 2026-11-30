@@ -51,8 +51,6 @@ private:
 
     [[nodiscard]] std::expected<void, Error> verify_required_globals();
 
-    [[nodiscard]] std::expected<void, Error> create_surface();
-
     static void on_wm_base_ping(void* user_data_, xdg_wm_base* wm_base_, std::uint32_t serial_);
 
     static void on_global_added(

@@ -19,7 +19,6 @@
 #include "mousse/platform/linux/wayland/wayland_window.hpp"
 
 
-
 std::expected<std::unique_ptr<Platform>, Error>
 WaylandPlatform::create(PlatformCreateInfo create_info_)
 {
@@ -178,19 +177,6 @@ std::expected<void, Error> WaylandPlatform::verify_required_globals()
     return {};
 }
 
-std::expected<void, Error> WaylandPlatform::create_surface()
-{
-    m_surface = wl_compositor_create_surface(m_compositor);
-    if (m_surface == nullptr)
-    {
-        Log::fatal("failed to create surface");
-        return std::unexpected(Error::CreationFailed);
-    }
-
-    Log::verbose("created surface successfully");
-    return {};
-}
-
 void WaylandPlatform::on_wm_base_ping(
     [[maybe_unused]] void* user_data_, xdg_wm_base* wm_base_, std::uint32_t serial_)
 {
@@ -234,4 +220,9 @@ void WaylandPlatform::on_global_removed(
     [[maybe_unused]] wl_registry* registry_,
     [[maybe_unused]] std::uint32_t name_)
 {
+}
+
+std::expected<void, Error> Platform::milk_messages()
+{
+    return {};
 }
