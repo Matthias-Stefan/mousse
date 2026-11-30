@@ -13,6 +13,7 @@
 #include "mousse/log/log.hpp"
 #include "mousse/memory/memory_system.hpp"
 #include "mousse/memory/memory_tag.hpp"
+#include "mousse/platform/platform_keyboard.hpp"
 
 
 std::expected<Engine, Error> Engine::create(EngineCreateInfo create_info_)
@@ -42,6 +43,8 @@ std::expected<void, Error> Engine::run()
     m_is_running = true;
     while (m_is_running)
     {
+        m_platform->get_keyboard().update();
+
         if (auto result = m_platform->milk_messages(); !result)
         {
             return std::unexpected(std::move(result).error());

@@ -12,7 +12,6 @@
 #include "mousse/platform/platform.hpp"
 
 
-
 class WindowsPlatform final : public Platform
 {
 public:

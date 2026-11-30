@@ -26,5 +26,6 @@ public:
 private:
     explicit WindowsWindow(const WindowCreateInfo& create_info_, HWND window_handle_);
 
+private:
     HWND m_window_handle = nullptr;
 };

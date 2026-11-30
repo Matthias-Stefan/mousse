@@ -13,16 +13,8 @@
 
 #include "mousse/core/error.hpp"
 #include "mousse/platform/platform_create_info.hpp"
+#include "mousse/platform/platform_keyboard.hpp"
 #include "mousse/platform/platform_window.hpp"
-
-/// @defgroup platform_lifecycle Lifecycle
-/// @brief Lifecycle functions.
-
-/// @defgroup platform_window Window
-/// @brief Window functions.
-
-/// @defgroup platform_messages Messages
-/// @brief Messages functions.
 
 
 /// @brief Is the interface to the operating system (windows, input, events).
@@ -32,7 +24,6 @@ public:
     /// @brief Creates the platform layer for the current operating system.
     /// @param create_info_ is the @ref PlatformCreateInfo for the platform layer.
     /// @return The platform on success, otherwise an @ref Error.
-    /// @ingroup platform_lifecycle
     [[nodiscard]] static std::expected<std::unique_ptr<Platform>, Error>
     create(PlatformCreateInfo create_info_);
 
@@ -45,7 +36,6 @@ public:
 
     /// @brief Returns whether the OS has requested the application to quit.
     /// @return @c true if a shutdown was requested, otherwise @c false.
-    /// @ingroup platform_lifecycle
     [[nodiscard]] bool has_shutdown_request() const
     {
         return m_shutdown_request;
@@ -65,19 +55,16 @@ public:
     /// @brief Creates a window.
     /// @param create_info_ is the @ref WindowCreateInfo for the window.
     /// @return A handle to the window on success, otherwise an @ref Error.
-    /// @ingroup platform_window
     [[nodiscard]] std::expected<WindowHandle, Error>
     create_window(const WindowCreateInfo& create_info_);
 
     /// @brief Destroys a window and invalidates its handle.
     /// @param handle_ is the @ref WindowHandle of the window to destroy.
-    /// @ingroup platform_window
     void destroy_window(WindowHandle& handle_);
 
     /// @brief Looks up a window by its handle.
     /// @param handle_ is the @ref WindowHandle of the window.
     /// @return The window, or @c nullptr if the handle is invalid.
-    /// @ingroup platform_window
     [[nodiscard]] Window* get_window(WindowHandle handle_);
 
 protected:
@@ -91,8 +78,8 @@ private:
         u32 generation = 0;
     };
 
-    std::vector<WindowSlot> m_window_slots;
-    std::vector<u32> m_free_window_slots;
+    std::vector<WindowSlot> m_window_slots{};
+    std::vector<u32> m_free_window_slots{};
 
     //~================================================================================
     // Messages
@@ -100,6 +87,26 @@ private:
 public:
     /// @brief Processes the message queue.
     /// @return Nothing on success, otherwise an @ref Error.
-    /// @ingroup platform_messages
     [[nodiscard]] std::expected<void, Error> milk_messages();
+
+    //~================================================================================
+    // Input
+
+public:
+    /// @brief Returns the mutable keyboard state.
+    /// @return The mutable @ref PlatformKeyboard of this platform.
+    [[nodiscard]] PlatformKeyboard& get_keyboard()
+    {
+        return m_keyboard;
+    }
+
+    /// @brief Returns the immutable keyboard state.
+    /// @return The immutable @ref PlatformKeyboard of this platform.
+    [[nodiscard]] const PlatformKeyboard& get_keyboard() const
+    {
+        return m_keyboard;
+    }
+
+private:
+    PlatformKeyboard m_keyboard{};
 };
