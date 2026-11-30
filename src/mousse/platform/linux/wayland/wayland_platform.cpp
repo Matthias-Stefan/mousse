@@ -96,7 +96,14 @@ WaylandPlatform::~WaylandPlatform()
 std::expected<std::unique_ptr<Window>, Error>
 WaylandPlatform::make_window(const WindowCreateInfo& create_info_)
 {
-    return WaylandWindow::create(create_info_, m_compositor);
+    auto window = WaylandWindow::create(create_info_, m_compositor, m_wm_base);
+    if (window)
+    {
+        // Temporary: pull in the first configure until the event loop exists
+        wl_display_roundtrip(m_display);
+    }
+
+    return window;
 }
 
 WaylandPlatform::WaylandPlatform(PlatformCreateInfo create_info_)

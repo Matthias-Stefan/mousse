@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://www.schemastore.org/clang-format-21.x.json
 BasedOnStyle: LLVM
 Language: Cpp
 Standard: Latest
@@ -17,7 +18,7 @@ IndentPPDirectives: BeforeHash
 
 AlignAfterOpenBracket: AlwaysBreak
 BinPackArguments: false
-BinPackParameters: false
+BinPackParameters: OnePerLine
 BreakConstructorInitializers: BeforeComma
 ConstructorInitializerIndentWidth: 4
 
@@ -27,7 +28,9 @@ AllowShortLoopsOnASingleLine: false
 AllowShortBlocksOnASingleLine: Never
 AllowShortCaseLabelsOnASingleLine: false
 
-SortIncludes: CaseSensitive
+SortIncludes:
+  Enabled: true
+  IgnoreCase: false
 IncludeBlocks: Regroup
 IncludeCategories:
   - Regex: "^<.*>"

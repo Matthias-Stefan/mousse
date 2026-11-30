@@ -76,6 +76,32 @@ void Log::set_console_color([[maybe_unused]] LogSeverity severity_)
     }
 
     SetConsoleTextAttribute(console_handle, color_code);
+#else
+    const char* color_code = nullptr;
+    switch (severity_)
+    {
+        default:
+        case LogSeverity::Info:
+            color_code = "\033[0m";
+            break;
+        case LogSeverity::Success:
+            color_code = "\033[92m";
+            break;
+        case LogSeverity::Warning:
+            color_code = "\033[93m";
+            break;
+        case LogSeverity::Error:
+            color_code = "\033[91m";
+            break;
+        case LogSeverity::Fatal:
+            color_code = "\033[95m";
+            break;
+        case LogSeverity::Verbose:
+            color_code = "\033[90m";
+            break;
+    }
+
+    std::fputs(color_code, stdout);
 #endif
 }
 
@@ -89,4 +115,7 @@ void Log::log(std::string_view message_, std::source_location location_, LogSeve
         location_.line(),
         static_cast<int>(message_.size()),
         message_.data());
+#if !defined(MOUSSE_PLATFORM_WINDOWS)
+    std::fputs("\033[0m", stdout);
+#endif
 }
