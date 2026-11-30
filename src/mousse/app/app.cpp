@@ -10,6 +10,7 @@
 #include "mousse/log/log.hpp"
 
 
+
 std::expected<App, Error> App::create(AppCreateInfo create_info_)
 {
     if (create_info_.title.empty())

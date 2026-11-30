@@ -27,11 +27,12 @@ std::expected<Engine, Error> Engine::create(EngineCreateInfo create_info_)
 
 std::expected<void, Error> Engine::run()
 {
-    auto create_window_result = m_platform->create_window({.width=960, .height=540});
+    auto create_window_result = m_platform->create_window({.width = 960, .height = 540});
     if (!create_window_result)
     {
         return std::unexpected(std::move(create_window_result).error());
     }
+    m_main_window = create_window_result.value();
 
     Log::info("start loop");
     m_is_running = true;

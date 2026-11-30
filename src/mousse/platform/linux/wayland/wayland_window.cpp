@@ -13,20 +13,16 @@
 
 
 std::expected<std::unique_ptr<Window>, Error>
-WaylandWindow::create(
-    const WindowCreateInfo& create_info_,
-    wl_compositor* compositor_)
+WaylandWindow::create(const WindowCreateInfo& create_info_, wl_compositor* compositor_)
 {
-    auto window = std::unique_ptr<WaylandWindow>(
-        new (std::nothrow) WaylandWindow(create_info_));
+    auto window = std::unique_ptr<WaylandWindow>(new (std::nothrow) WaylandWindow(create_info_));
     if (!window)
     {
         Log::fatal("failed to allocate memory for a window");
         return std::unexpected(Error::OutOfMemory);
     }
 
-    if (auto result = window->create_surface(compositor_);
-        !result)
+    if (auto result = window->create_surface(compositor_); !result)
     {
         return std::unexpected(std::move(result).error());
     }
@@ -45,11 +41,9 @@ WaylandWindow::~WaylandWindow()
 WaylandWindow::WaylandWindow(const WindowCreateInfo& create_info_)
     : Window(create_info_)
 {
-
 }
 
-std::expected<void, Error>
-WaylandWindow::create_surface(wl_compositor* compositor_)
+std::expected<void, Error> WaylandWindow::create_surface(wl_compositor* compositor_)
 {
     m_surface = wl_compositor_create_surface(compositor_);
     if (m_surface == nullptr)

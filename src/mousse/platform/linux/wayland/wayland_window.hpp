@@ -9,7 +9,6 @@
 
 #include <expected>
 #include <memory>
-
 #include <wayland-client-protocol.h>
 
 #include "mousse/core/error.hpp"
@@ -20,7 +19,7 @@ class WaylandWindow final : public Window
 {
 public:
     [[nodiscard]] static std::expected<std::unique_ptr<Window>, Error>
-        create(const WindowCreateInfo& create_info_, wl_compositor* compositor_);
+    create(const WindowCreateInfo& create_info_, wl_compositor* compositor_);
 
     ~WaylandWindow() override;
 

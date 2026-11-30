@@ -19,43 +19,39 @@
 #include "mousse/platform/linux/wayland/wayland_window.hpp"
 
 
+
 std::expected<std::unique_ptr<Platform>, Error>
 WaylandPlatform::create(PlatformCreateInfo create_info_)
 {
-    auto platform = std::unique_ptr<WaylandPlatform>(
-        new (std::nothrow) WaylandPlatform(std::move(create_info_)));
+    auto platform = std::unique_ptr<WaylandPlatform>(new (std::nothrow)
+                                                         WaylandPlatform(std::move(create_info_)));
     if (!platform)
     {
         Log::fatal("failed to allocate memory for the platform layer");
         return std::unexpected(Error::OutOfMemory);
     }
 
-    if (auto result = platform->connect_to_compositor();
-        !result)
+    if (auto result = platform->connect_to_compositor(); !result)
     {
         return std::unexpected(std::move(result).error());
     }
 
-    if (auto result = platform->fetch_registry();
-        !result)
+    if (auto result = platform->fetch_registry(); !result)
     {
         return std::unexpected(std::move(result).error());
     }
 
-    if (auto result = platform->listen_for_globals();
-        !result)
+    if (auto result = platform->listen_for_globals(); !result)
     {
         return std::unexpected(std::move(result).error());
     }
 
-    if (auto result = platform->sync_with_compositor();
-        !result)
+    if (auto result = platform->sync_with_compositor(); !result)
     {
         return std::unexpected(std::move(result).error());
     }
 
-    if (auto result = platform->verify_required_globals();
-        !result)
+    if (auto result = platform->verify_required_globals(); !result)
     {
         return std::unexpected(std::move(result).error());
     }
@@ -109,8 +105,7 @@ WaylandPlatform::WaylandPlatform(PlatformCreateInfo create_info_)
 {
 }
 
-std::expected<void, Error>
-WaylandPlatform::connect_to_compositor()
+std::expected<void, Error> WaylandPlatform::connect_to_compositor()
 {
     m_display = wl_display_connect(nullptr);
     if (m_display == nullptr)
@@ -197,9 +192,7 @@ std::expected<void, Error> WaylandPlatform::create_surface()
 }
 
 void WaylandPlatform::on_wm_base_ping(
-    [[maybe_unused]] void* user_data_,
-    xdg_wm_base* wm_base_,
-    std::uint32_t serial_)
+    [[maybe_unused]] void* user_data_, xdg_wm_base* wm_base_, std::uint32_t serial_)
 {
     xdg_wm_base_pong(wm_base_, serial_);
 }
@@ -216,20 +209,17 @@ void WaylandPlatform::on_global_added(
     if (std::strcmp(interface_name_, wl_compositor_interface.name) == 0)
     {
         platform->m_compositor = static_cast<wl_compositor*>(
-            wl_registry_bind(registry_, name_, &wl_compositor_interface,
-                std::min(version_, 4u)));
+            wl_registry_bind(registry_, name_, &wl_compositor_interface, std::min(version_, 4u)));
     }
     else if (std::strcmp(interface_name_, wl_seat_interface.name) == 0)
     {
         platform->m_seat = static_cast<wl_seat*>(
-            wl_registry_bind(registry_, name_, &wl_seat_interface,
-                std::min(version_, 10u)));
+            wl_registry_bind(registry_, name_, &wl_seat_interface, std::min(version_, 10u)));
     }
     else if (std::strcmp(interface_name_, xdg_wm_base_interface.name) == 0)
     {
         platform->m_wm_base = static_cast<xdg_wm_base*>(
-            wl_registry_bind(registry_, name_, &xdg_wm_base_interface,
-                std::min(version_, 7u)));
+            wl_registry_bind(registry_, name_, &xdg_wm_base_interface, std::min(version_, 7u)));
 
         platform->m_wm_base_listener = {
             .ping = &WaylandPlatform::on_wm_base_ping,
@@ -244,7 +234,4 @@ void WaylandPlatform::on_global_removed(
     [[maybe_unused]] wl_registry* registry_,
     [[maybe_unused]] std::uint32_t name_)
 {
-
-
-
 }

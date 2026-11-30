@@ -17,8 +17,7 @@
 class App
 {
 public:
-    [[nodiscard]] static std::expected<App, Error>
-        create(AppCreateInfo create_info_);
+    [[nodiscard]] static std::expected<App, Error> create(AppCreateInfo create_info_);
 
     App(App&&) noexcept = default;
     App& operator=(App&&) noexcept = default;

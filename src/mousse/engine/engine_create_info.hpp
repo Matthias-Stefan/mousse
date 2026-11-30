@@ -10,5 +10,4 @@
 
 struct EngineCreateInfo
 {
-
 };

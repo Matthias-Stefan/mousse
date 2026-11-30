@@ -10,24 +10,31 @@
 #include "mousse/core/defines.hpp"
 
 
-template<typename Tag>
-struct Handle
+template <typename Tag> struct Handle
 {
     static constexpr u32 INVALID_INDEX = U32_MAX;
 
     u32 index = INVALID_INDEX;
     u32 generation = 0;
 
-    [[nodiscard]] static constexpr Handle invalid() { return {}; }
-    [[nodiscard]] constexpr bool is_valid() const { return index != INVALID_INDEX; }
+    [[nodiscard]] static constexpr Handle invalid()
+    {
+        return {};
+    }
+    [[nodiscard]] constexpr bool is_valid() const
+    {
+        return index != INVALID_INDEX;
+    }
 
     bool operator==(const Handle&) const = default;
 };
 
 struct InvalidHandle
 {
-    template<typename Tag>
-    [[nodiscard]] constexpr operator Handle<Tag>() const { return {}; }
+    template <typename Tag> [[nodiscard]] constexpr operator Handle<Tag>() const
+    {
+        return {};
+    }
 };
 
 inline constexpr InvalidHandle INVALID_HANDLE{};

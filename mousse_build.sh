@@ -17,18 +17,6 @@ pkill -x mousse 2>/dev/null || true
 rm -rf "$protocol_object_folder"
 mkdir -p "$build_folder" "$protocol_object_folder"
 
-# Flags for clangd (editor completion), generated so no paths are hardcoded
-{
-    printf '%s\n' -xc++ -std=c++23 -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wundef \
-        "-I$project_folder/src" -isystem "$protocol_folder"
-    pkg-config --cflags wayland-client | tr ' ' '\n' | sed '/^$/d'
-    # Ask the compiler where its standard headers live
-    clang++ -E -x c++ - -v < /dev/null 2>&1 \
-        | sed -n '/^#include <...> search starts here:/,/^End of search list./p' \
-        | sed '1d;$d; s/^ *//' \
-        | while read -r include_dir; do printf '%s\n' -isystem "$include_dir"; done
-} > "$project_folder/compile_flags.txt"
-
 # Compile generated protocol code (plain C, not ours: no warning flags)
 protocol_objects=()
 for protocol_source in "$protocol_folder"/*-protocol.c; do

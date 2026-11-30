@@ -13,21 +13,23 @@
 
 #include "mousse/core/error.hpp"
 #include "mousse/engine/engine_create_info.hpp"
-#include "mousse/platform/linux/wayland/wayland_window.hpp"
 #include "mousse/platform/platform.hpp"
+#include "mousse/platform/platform_window.hpp"
 
 
 class Engine
 {
 public:
-    [[nodiscard]] static std::expected<Engine, Error>
-        create(EngineCreateInfo create_info_);
+    [[nodiscard]] static std::expected<Engine, Error> create(EngineCreateInfo create_info_);
 
     Engine(Engine&&) noexcept = default;
     Engine& operator=(Engine&&) noexcept = default;
 
     [[nodiscard]] std::expected<void, Error> run();
-    [[nodiscard]] bool is_running() const { return m_is_running; }
+    [[nodiscard]] bool is_running() const
+    {
+        return m_is_running;
+    }
 
 private:
     explicit Engine(EngineCreateInfo create_info_, std::unique_ptr<Platform> platform_);
@@ -35,7 +37,7 @@ private:
 private:
     [[maybe_unused]] EngineCreateInfo m_create_info;
     [[maybe_unused]] std::unique_ptr<Platform> m_platform;
-    [[maybe_unused]] std::unique_ptr<Window> m_main_window;
+    [[maybe_unused]] WindowHandle m_main_window;
     bool m_is_running = false;
 };
 

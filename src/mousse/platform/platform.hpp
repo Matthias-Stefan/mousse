@@ -20,7 +20,7 @@ class Platform
 {
 public:
     [[nodiscard]] static std::expected<std::unique_ptr<Platform>, Error>
-        create(PlatformCreateInfo create_info_);
+    create(PlatformCreateInfo create_info_);
 
     virtual ~Platform() = default;
 
@@ -40,7 +40,7 @@ private:
 
 public:
     [[nodiscard]] std::expected<WindowHandle, Error>
-        create_window(const WindowCreateInfo& create_info_);
+    create_window(const WindowCreateInfo& create_info_);
 
     void destroy_window(WindowHandle& handle_);
 
@@ -48,7 +48,7 @@ public:
 
 protected:
     [[nodiscard]] virtual std::expected<std::unique_ptr<Window>, Error>
-        make_window(const WindowCreateInfo& create_info_) = 0;
+    make_window(const WindowCreateInfo& create_info_) = 0;
 
 private:
     struct WindowSlot
@@ -58,5 +58,5 @@ private:
     };
 
     std::vector<WindowSlot> m_window_slots;
-    std::vector<u32>        m_free_window_slots;
+    std::vector<u32> m_free_window_slots;
 };

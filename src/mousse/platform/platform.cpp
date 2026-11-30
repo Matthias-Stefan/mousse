@@ -14,14 +14,12 @@
 #include "mousse/core/handle.hpp"
 #include "mousse/log/log.hpp"
 
-
 Platform::Platform(PlatformCreateInfo create_info_)
     : m_create_info(std::move(create_info_))
 {
 }
 
-std::expected<WindowHandle, Error>
-Platform::create_window(const WindowCreateInfo& create_info_)
+std::expected<WindowHandle, Error> Platform::create_window(const WindowCreateInfo& create_info_)
 {
     if (create_info_.width == 0 || create_info_.height == 0)
     {
@@ -29,8 +27,7 @@ Platform::create_window(const WindowCreateInfo& create_info_)
         return std::unexpected(Error::CreationFailed);
     }
 
-    std::expected<std::unique_ptr<Window>, Error> make_window_result =
-        make_window(create_info_);
+    std::expected<std::unique_ptr<Window>, Error> make_window_result = make_window(create_info_);
     if (!make_window_result)
     {
         return std::unexpected(std::move(make_window_result).error());
@@ -51,10 +48,7 @@ Platform::create_window(const WindowCreateInfo& create_info_)
     WindowSlot& slot = m_window_slots[slot_index];
     slot.window = std::move(make_window_result).value();
 
-    return WindowHandle{
-        .index = slot_index,
-        .generation = slot.generation
-    };
+    return WindowHandle{.index = slot_index, .generation = slot.generation};
 }
 
 void Platform::destroy_window(WindowHandle& handle_)
@@ -64,7 +58,6 @@ void Platform::destroy_window(WindowHandle& handle_)
         Log::warning("unable to destroy an invalid handle");
         return;
     }
-
 }
 
 Window* Platform::get_window(WindowHandle handle_)

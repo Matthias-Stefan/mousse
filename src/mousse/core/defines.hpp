@@ -12,45 +12,45 @@
 #include <limits>
 
 
-using u8  = std::uint8_t;
-inline constexpr u8 U8_MIN  = std::numeric_limits<u8>::min();
-inline constexpr u8 U8_MAX  = std::numeric_limits<u8>::max();
+using u8 = std::uint8_t;
+inline constexpr u8 U8_MIN = std::numeric_limits<u8>::min();
+inline constexpr u8 U8_MAX = std::numeric_limits<u8>::max();
 
 using u16 = std::uint16_t;
-inline constexpr u16 U16_MIN  = std::numeric_limits<u16>::min();
-inline constexpr u16 U16_MAX  = std::numeric_limits<u16>::max();
+inline constexpr u16 U16_MIN = std::numeric_limits<u16>::min();
+inline constexpr u16 U16_MAX = std::numeric_limits<u16>::max();
 
 using u32 = std::uint32_t;
-inline constexpr u32 U32_MIN  = std::numeric_limits<u32>::min();
-inline constexpr u32 U32_MAX  = std::numeric_limits<u32>::max();
+inline constexpr u32 U32_MIN = std::numeric_limits<u32>::min();
+inline constexpr u32 U32_MAX = std::numeric_limits<u32>::max();
 
 using u64 = std::uint64_t;
-inline constexpr u64 U64_MIN  = std::numeric_limits<u64>::min();
-inline constexpr u64 U64_MAX  = std::numeric_limits<u64>::max();
+inline constexpr u64 U64_MIN = std::numeric_limits<u64>::min();
+inline constexpr u64 U64_MAX = std::numeric_limits<u64>::max();
 
-using s8  = std::int8_t;
-inline constexpr s8 S8_MIN  = std::numeric_limits<s8>::min();
-inline constexpr s8 S8_MAX  = std::numeric_limits<s8>::max();
+using s8 = std::int8_t;
+inline constexpr s8 S8_MIN = std::numeric_limits<s8>::min();
+inline constexpr s8 S8_MAX = std::numeric_limits<s8>::max();
 
 using s16 = std::int16_t;
-inline constexpr s16 S16_MIN  = std::numeric_limits<s16>::min();
-inline constexpr s16 S16_MAX  = std::numeric_limits<s16>::max();
+inline constexpr s16 S16_MIN = std::numeric_limits<s16>::min();
+inline constexpr s16 S16_MAX = std::numeric_limits<s16>::max();
 
 using s32 = std::int32_t;
-inline constexpr s32 S32_MIN  = std::numeric_limits<s32>::min();
-inline constexpr s32 S32_MAX  = std::numeric_limits<s32>::max();
+inline constexpr s32 S32_MIN = std::numeric_limits<s32>::min();
+inline constexpr s32 S32_MAX = std::numeric_limits<s32>::max();
 
 using s64 = std::int64_t;
-inline constexpr s64 S64_MIN  = std::numeric_limits<s64>::min();
-inline constexpr s64 S64_MAX  = std::numeric_limits<s64>::max();
+inline constexpr s64 S64_MIN = std::numeric_limits<s64>::min();
+inline constexpr s64 S64_MAX = std::numeric_limits<s64>::max();
 
 using f32 = float;
 inline constexpr f32 F32_LOWEST = std::numeric_limits<f32>::lowest();
-inline constexpr f32 F32_MAX    = std::numeric_limits<f32>::max();
+inline constexpr f32 F32_MAX = std::numeric_limits<f32>::max();
 
 using f64 = double;
 inline constexpr f64 F64_LOWEST = std::numeric_limits<f64>::lowest();
-inline constexpr f64 F64_MAX    = std::numeric_limits<f64>::max();
+inline constexpr f64 F64_MAX = std::numeric_limits<f64>::max();
 
 using b8 = bool;
 using usize = std::size_t;
