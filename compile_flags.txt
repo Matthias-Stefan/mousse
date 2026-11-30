@@ -6,7 +6,10 @@
 -Wshadow
 -Wconversion
 -Wundef
+-DUNICODE
+-D_UNICODE
+-DWIN32_LEAN_AND_MEAN
+-DNOMINMAX
 -Isrc
 -isystem
 src/mousse/platform/linux/wayland/protocols
-Xum

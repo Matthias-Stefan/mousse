@@ -10,12 +10,16 @@
 #include <memory>
 
 #include "mousse/log/log.hpp"
+#include "mousse/memory/memory_tag.hpp"
+#include "mousse/memory/memory_tag_scope.hpp"
 #include "mousse/platform/platform.hpp"
 #include "mousse/platform/platform_create_info.hpp"
 #include "mousse/platform/platform_window.hpp"
+#include "mousse/platform/windows/windows_window.hpp"
 
 
 constexpr const wchar_t* WINDOW_CLASS_NAME = L"MousseWindowClass";
+
 LRESULT CALLBACK
 window_procedure(HWND window_handle_, UINT message_, WPARAM wparam_, LPARAM lparam_);
 
@@ -27,6 +31,8 @@ std::expected<std::unique_ptr<Platform>, Error> Platform::create(PlatformCreateI
 std::expected<std::unique_ptr<Platform>, Error>
 WindowsPlatform::create(PlatformCreateInfo create_info_)
 {
+    MemoryTagScope memory_scope(MemoryTag::Platform);
+
     auto platform = std::unique_ptr<WindowsPlatform>(new (std::nothrow)
                                                          WindowsPlatform(std::move(create_info_)));
     if (!platform)
@@ -54,8 +60,7 @@ WindowsPlatform::~WindowsPlatform()
 std::expected<std::unique_ptr<Window>, Error>
 WindowsPlatform::make_window(const WindowCreateInfo& create_info_)
 {
-    (void)create_info_;
-    return {};
+    return WindowsWindow::create(create_info_, m_instance, WINDOW_CLASS_NAME);
 }
 
 WindowsPlatform::WindowsPlatform(PlatformCreateInfo create_info_)

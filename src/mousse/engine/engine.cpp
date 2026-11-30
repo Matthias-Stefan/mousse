@@ -7,8 +7,12 @@
 
 #include "mousse/engine/engine.hpp"
 
+#include <format>
+
 #include "mousse/core/error.hpp"
 #include "mousse/log/log.hpp"
+#include "mousse/memory/memory_system.hpp"
+#include "mousse/memory/memory_tag.hpp"
 
 
 std::expected<Engine, Error> Engine::create(EngineCreateInfo create_info_)
@@ -40,6 +44,9 @@ std::expected<void, Error> Engine::run()
     {
         break;
     }
+
+    Log::info(
+        std::format("platform bytes: {}", MemorySystem::get_allocated_bytes(MemoryTag::Platform)));
 
     m_platform->destroy_window(create_window_result.value());
     return {};

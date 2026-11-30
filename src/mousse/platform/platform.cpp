@@ -13,6 +13,8 @@
 
 #include "mousse/core/handle.hpp"
 #include "mousse/log/log.hpp"
+#include "mousse/memory/memory_tag_scope.hpp"
+
 
 Platform::Platform(PlatformCreateInfo create_info_)
     : m_create_info(std::move(create_info_))
@@ -21,6 +23,8 @@ Platform::Platform(PlatformCreateInfo create_info_)
 
 std::expected<WindowHandle, Error> Platform::create_window(const WindowCreateInfo& create_info_)
 {
+    MemoryTagScope memory_scope(MemoryTag::Platform);
+
     if (create_info_.width == 0 || create_info_.height == 0)
     {
         Log::error("failed to create window: one of the dimensions is 0");

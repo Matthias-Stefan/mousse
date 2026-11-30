@@ -32,10 +32,15 @@ WaylandWindow::create(const WindowCreateInfo& create_info_, wl_compositor* compo
 
 WaylandWindow::~WaylandWindow()
 {
-    if (m_surface != nullptr)
+    if (m_surface == nullptr)
     {
-        wl_surface_destroy(m_surface);
+        Log::warning("surface is already null on destruction");
+        return;
     }
+
+    Log::verbose("destroying window");
+    wl_surface_destroy(m_surface);
+    m_surface = nullptr;
 }
 
 WaylandWindow::WaylandWindow(const WindowCreateInfo& create_info_)

@@ -1,0 +1,71 @@
+/// @copyright Copyright (c) 2026 Mousse. All Rights Reserved.
+/// @file custom_allocator.cpp
+/// @brief
+/// @author Matthias Stefan
+/// @version 0.1
+/// @date 2026-11-30
+
+#include <cstddef>
+#include <cstdlib>
+#include <new>
+
+#include "mousse/core/defines.hpp"
+#include "mousse/memory/memory_system.hpp"
+
+
+#if defined(MOUSSE_PLATFORM_WINDOWS) && defined(__has_feature)
+    #if __has_feature(address_sanitizer)
+        #define MOUSSE_ASAN_ENABLED 1
+    #endif
+#endif
+
+#if !defined(MOUSSE_ASAN_ENABLED)
+
+struct alignas(alignof(std::max_align_t)) MemoryBlockHeader
+{
+    usize size;
+    MemoryTag tag;
+};
+
+static_assert(sizeof(MemoryBlockHeader) % alignof(std::max_align_t) == 0);
+
+
+void* operator new(std::size_t size_)
+{
+    if (size_ == 0)
+    {
+        size_ = 1;
+    }
+
+    void* block = std::malloc(sizeof(MemoryBlockHeader) + size_);
+    if (block == nullptr)
+    {
+        throw std::bad_alloc();
+    }
+
+    const MemoryTag tag = MemorySystem::get_active_memory_scope();
+
+    auto* header = static_cast<MemoryBlockHeader*>(block);
+    header->size = size_;
+    header->tag = tag;
+
+    MemorySystem::track_allocation(tag, size_);
+
+    return static_cast<unsigned char*>(block) + sizeof(MemoryBlockHeader);
+}
+
+void operator delete(void* pointer_) noexcept
+{
+    if (pointer_ == nullptr)
+    {
+        return;
+    }
+
+    auto* block = static_cast<unsigned char*>(pointer_) - sizeof(MemoryBlockHeader);
+    auto* header = reinterpret_cast<MemoryBlockHeader*>(block);
+
+    MemorySystem::track_deallocation(header->tag, header->size);
+    std::free(block);
+}
+
+#endif // !MOUSSE_ASAN_ENABLED

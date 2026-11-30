@@ -8,11 +8,14 @@
 #include "mousse/platform/windows/windows_window.hpp"
 
 #include "mousse/log/log.hpp"
+#include "mousse/memory/memory_tag_scope.hpp"
 
 
 std::expected<std::unique_ptr<Window>, Error> WindowsWindow::create(
     const WindowCreateInfo& create_info_, HINSTANCE instance_, LPCWSTR class_name_)
 {
+    MemoryTagScope memory_scope(MemoryTag::Platform);
+
     RECT window_rect{
         .left = 0,
         .top = 0,
@@ -54,6 +57,15 @@ std::expected<std::unique_ptr<Window>, Error> WindowsWindow::create(
 
 WindowsWindow::~WindowsWindow()
 {
+    if (m_window_handle == nullptr)
+    {
+        Log::warning("window handle is already null on destruction");
+        return;
+    }
+
+    Log::verbose("destroying window");
+    DestroyWindow(m_window_handle);
+    m_window_handle = nullptr;
 }
 
 WindowsWindow::WindowsWindow(const WindowCreateInfo& create_info_, HWND window_handle_)

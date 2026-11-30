@@ -15,7 +15,6 @@
 #include "mousse/platform/platform_window.hpp"
 
 
-
 class WindowsWindow final : public Window
 {
 public:
@@ -27,5 +26,5 @@ public:
 private:
     explicit WindowsWindow(const WindowCreateInfo& create_info_, HWND window_handle_);
 
-    [[maybe_unused]] HWND m_window_handle = 0;
+    HWND m_window_handle = nullptr;
 };
