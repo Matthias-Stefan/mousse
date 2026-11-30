@@ -9,6 +9,8 @@
 
 #include <algorithm>
 #include <cstring>
+#include <cerrno>
+#include <poll.h>
 #include <expected>
 #include <new>
 #include <wayland-client-protocol.h>
@@ -91,6 +93,50 @@ WaylandPlatform::~WaylandPlatform()
     {
         wl_display_disconnect(m_display);
     }
+}
+
+std::expected<void, Error> WaylandPlatform::milk_messages()
+{
+    while (wl_display_prepare_read(m_display) != 0)
+    {
+        if (wl_display_dispatch_pending(m_display) == -1)
+        {
+            Log::fatal("failed to dispatch queued wayland events");
+            return std::unexpected(Error::OperationFailed);
+        }
+    }
+
+    if (wl_display_flush(m_display) == -1 && errno != EAGAIN)
+    {
+        wl_display_cancel_read(m_display);
+        Log::fatal("lost connection to the wayland compositor");
+        return std::unexpected(Error::OperationFailed);
+    }
+
+    pollfd display_poll{};
+    display_poll.fd = wl_display_get_fd(m_display);
+    display_poll.events = POLLIN;
+
+    if (poll(&display_poll, 1, 0) > 0)
+    {
+        if (wl_display_read_events(m_display) == -1)
+        {
+            Log::fatal("failed to read events from the wayland compositor");
+            return std::unexpected(Error::OperationFailed);
+        }
+    }
+    else
+    {
+        wl_display_cancel_read(m_display);
+    }
+
+    if (wl_display_dispatch_pending(m_display) == -1)
+    {
+        Log::fatal("failed to dispatch wayland events");
+        return std::unexpected(Error::OperationFailed);
+    }
+
+    return {};
 }
 
 std::expected<std::unique_ptr<Window>, Error>
@@ -227,9 +273,4 @@ void WaylandPlatform::on_global_removed(
     [[maybe_unused]] wl_registry* registry_,
     [[maybe_unused]] std::uint32_t name_)
 {
-}
-
-std::expected<void, Error> Platform::milk_messages()
-{
-    return {};
 }

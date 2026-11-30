@@ -34,6 +34,8 @@ public:
 
     ~WaylandPlatform() override;
 
+    [[nodiscard]] std::expected<void, Error> milk_messages() override;
+
 protected:
     [[nodiscard]] std::expected<std::unique_ptr<Window>, Error>
     make_window(const WindowCreateInfo& create_info_) override;

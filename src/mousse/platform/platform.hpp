@@ -87,7 +87,7 @@ private:
 public:
     /// @brief Processes the message queue.
     /// @return Nothing on success, otherwise an @ref Error.
-    [[nodiscard]] std::expected<void, Error> milk_messages();
+    [[nodiscard]] virtual std::expected<void, Error> milk_messages() = 0;
 
     //~================================================================================
     // Input

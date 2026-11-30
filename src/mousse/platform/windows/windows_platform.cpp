@@ -49,7 +49,7 @@ std::expected<std::unique_ptr<Platform>, Error> Platform::create(PlatformCreateI
     return WindowsPlatform::create(std::move(create_info_));
 }
 
-std::expected<void, Error> Platform::milk_messages()
+std::expected<void, Error> WindowsPlatform::milk_messages()
 {
     MSG message{};
     while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))

@@ -11,5 +11,6 @@
 enum class Error
 {
     CreationFailed,
+    OperationFailed,
     OutOfMemory
 };
