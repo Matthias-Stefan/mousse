@@ -12,8 +12,11 @@
 
 void MemorySystem::set_active_memory_scope(MemoryTag memory_tag_)
 {
-    assert(memory_tag_ != MemoryTag::Count);
-    MemorySystem::s_active_tag = memory_tag_;
+    const bool is_valid_tag =
+        static_cast<usize>(memory_tag_) < static_cast<usize>(MemoryTag::Count);
+    assert(is_valid_tag);
+
+    MemorySystem::s_active_tag = is_valid_tag ? memory_tag_ : MemoryTag::Untagged;
 }
 
 MemoryTag MemorySystem::get_active_memory_scope()

@@ -27,8 +27,8 @@ public:
     [[nodiscard]] static u64 get_total_allocated_bytes();
 
 private:
-    static inline thread_local MemoryTag s_active_tag = MemoryTag::Untagged;
+    static inline constinit thread_local MemoryTag s_active_tag = MemoryTag::Untagged;
 
-    static inline std::array<std::atomic<u64>, static_cast<usize>(MemoryTag::Count)>
+    static inline constinit std::array<std::atomic<u64>, static_cast<usize>(MemoryTag::Count)>
         s_allocated_bytes{};
 };

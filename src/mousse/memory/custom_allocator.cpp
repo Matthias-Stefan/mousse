@@ -37,6 +37,13 @@ void* operator new(std::size_t size_)
         size_ = 1;
     }
 
+    constexpr std::size_t max_payload_size =
+        std::numeric_limits<std::size_t>::max() - sizeof(MemoryBlockHeader);
+    if (size_ > max_payload_size)
+    {
+        throw std::bad_alloc();
+    }
+
     void* block = std::malloc(sizeof(MemoryBlockHeader) + size_);
     if (block == nullptr)
     {

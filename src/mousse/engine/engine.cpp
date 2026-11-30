@@ -42,7 +42,18 @@ std::expected<void, Error> Engine::run()
     m_is_running = true;
     while (m_is_running)
     {
-        break;
+        if (auto result = m_platform->milk_messages(); !result)
+        {
+            return std::unexpected(std::move(result).error());
+        }
+
+        if (m_platform->has_shutdown_request())
+        {
+            m_is_running = false;
+            break;
+        }
+
+        // update subsystems
     }
 
     Log::info(

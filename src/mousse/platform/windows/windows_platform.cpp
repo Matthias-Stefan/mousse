@@ -8,6 +8,7 @@
 #include "mousse/platform/windows/windows_platform.hpp"
 
 #include <memory>
+#include <winuser.h>
 
 #include "mousse/log/log.hpp"
 #include "mousse/memory/memory_tag.hpp"
@@ -82,6 +83,25 @@ std::expected<void, Error> WindowsPlatform::register_window_class()
     {
         Log::fatal("failed to register the window class");
         return std::unexpected(Error::CreationFailed);
+    }
+
+    return {};
+}
+
+std::expected<void, Error> Platform::milk_messages()
+{
+    MSG message{};
+
+    while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE) != 0)
+    {
+        if (message.message == WM_QUIT)
+        {
+            m_shutdown_request = true;
+            break;
+        }
+
+        TranslateMessage(&message);
+        DispatchMessageW(&message);
     }
 
     return {};
