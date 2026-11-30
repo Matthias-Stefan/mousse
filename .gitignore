@@ -1,0 +1,31 @@
+# Build output
+build/
+*.o
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.a
+*.so
+*.dll
+*.dylib
+
+# Nix / direnv
+.direnv/
+result
+result-*
+
+# Editor
+.zed/
+.vscode/
+.idea/
+*.swp
+*~
+
+# Debug / profiling
+*.log
+*.dSYM/
+compile_commands.json
+.cache/
