@@ -8,22 +8,32 @@
 #include "mousse/platform/linux/wayland/wayland_platform.hpp"
 
 #include <algorithm>
-#include <cstring>
 #include <cerrno>
-#include <poll.h>
+#include <cstring>
 #include <expected>
 #include <new>
+#include <poll.h>
 #include <wayland-client-protocol.h>
 #include <xdg-shell-client-protocol.h>
 
 #include "mousse/core/error.hpp"
 #include "mousse/log/log.hpp"
 #include "mousse/platform/linux/wayland/wayland_window.hpp"
+#include "mousse/memory/memory_tag_scope.hpp"
 
+
+libdecor_interface WaylandPlatform::s_libdecor_interface = []
+{
+    libdecor_interface decor_interface{};
+    decor_interface.error = &WaylandPlatform::on_libdecor_error;
+    return decor_interface;
+}();
 
 std::expected<std::unique_ptr<Platform>, Error>
 WaylandPlatform::create(PlatformCreateInfo create_info_)
 {
+    MemoryTagScope memory_scope(MemoryTag::Platform);
+
     auto platform = std::unique_ptr<WaylandPlatform>(new (std::nothrow)
                                                          WaylandPlatform(std::move(create_info_)));
     if (!platform)
@@ -57,11 +67,29 @@ WaylandPlatform::create(PlatformCreateInfo create_info_)
         return std::unexpected(std::move(result).error());
     }
 
+    platform->m_libdecor = libdecor_new(platform->m_display, &s_libdecor_interface);
+    if (platform->m_libdecor == nullptr)
+    {
+        Log::fatal("failed to create libdecor context");
+        return std::unexpected(Error::CreationFailed);
+    }
+
     return platform;
 }
 
 WaylandPlatform::~WaylandPlatform()
 {
+    if (m_libdecor != nullptr)
+    {
+        libdecor_unref(m_libdecor);
+        m_libdecor = nullptr;
+    }
+
+    if (m_shm != nullptr)
+    {
+        wl_shm_destroy(m_shm);
+    }
+
     if (m_wm_base != nullptr)
     {
         xdg_wm_base_destroy(m_wm_base);
@@ -136,13 +164,15 @@ std::expected<void, Error> WaylandPlatform::milk_messages()
         return std::unexpected(Error::OperationFailed);
     }
 
+    libdecor_dispatch(m_libdecor, 0);
+
     return {};
 }
 
 std::expected<std::unique_ptr<Window>, Error>
 WaylandPlatform::make_window(const WindowCreateInfo& create_info_)
 {
-    auto window = WaylandWindow::create(create_info_, m_compositor, m_wm_base);
+    auto window = WaylandWindow::create(create_info_, m_compositor, m_libdecor, m_shm);
     if (window)
     {
         // Temporary: pull in the first configure until the event loop exists
@@ -266,6 +296,11 @@ void WaylandPlatform::on_global_added(
 
         xdg_wm_base_add_listener(platform->m_wm_base, &platform->m_wm_base_listener, platform);
     }
+    else if (std::strcmp(interface_name_, wl_shm_interface.name) == 0)
+    {
+        platform->m_shm = static_cast<wl_shm*>(
+            wl_registry_bind(registry_, name_, &wl_shm_interface, std::min(version_, 2u)));
+    }
 }
 
 void WaylandPlatform::on_global_removed(
@@ -273,4 +308,12 @@ void WaylandPlatform::on_global_removed(
     [[maybe_unused]] wl_registry* registry_,
     [[maybe_unused]] std::uint32_t name_)
 {
+}
+
+void WaylandPlatform::on_libdecor_error(
+    [[maybe_unused]] libdecor* context_,
+    [[maybe_unused]] libdecor_error error_,
+    const char* message_)
+{
+    Log::fatal(message_);
 }

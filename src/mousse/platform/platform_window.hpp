@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include <string>
+
 #include "mousse/core/defines.hpp"
 #include "mousse/core/handle.hpp"
 
@@ -16,8 +18,9 @@ using WindowHandle = Handle<Window>;
 
 struct WindowCreateInfo
 {
-    usize width;
-    usize height;
+    std::string title;
+    s32 width;
+    s32 height;
 };
 
 class Window
@@ -35,6 +38,6 @@ protected:
     {
     }
 
-    usize m_width;
-    usize m_height;
+    s32 m_width;
+    s32 m_height;
 };

@@ -1,26 +1,39 @@
 /// @copyright Copyright (c) 2026 Mousse. All Rights Reserved.
 /// @file wayland_window.cpp
-/// @brief
+/// @brief Wayland implementation of the platform window.
 /// @author Matthias Stefan
 /// @version 0.1
 /// @date 2026-11-29
 
 #include "mousse/platform/linux/wayland/wayland_window.hpp"
 
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
-#include <format>
+#include <new>
+#include <sys/mman.h>
+#include <unistd.h>
 #include <wayland-client-protocol.h>
-#include <xdg-shell-client-protocol.h>
 
 #include "mousse/log/log.hpp"
+#include "mousse/platform/platform_window.hpp"
 
 
-std::expected<std::unique_ptr<Window>, Error>
-WaylandWindow::create(
+libdecor_frame_interface WaylandWindow::s_frame_interface = []
+{
+    libdecor_frame_interface frame_interface{};
+    frame_interface.configure = &WaylandWindow::on_frame_configure;
+    frame_interface.close = &WaylandWindow::on_frame_close;
+    frame_interface.commit = &WaylandWindow::on_frame_commit;
+    return frame_interface;
+}();
+
+std::expected<std::unique_ptr<Window>, Error> WaylandWindow::create(
     const WindowCreateInfo& create_info_,
     wl_compositor* compositor_,
-    xdg_wm_base* wm_base_)
+    libdecor* libdecor_context_,
+    wl_shm* shm_)
 {
     auto window = std::unique_ptr<WaylandWindow>(new (std::nothrow) WaylandWindow(create_info_));
     if (!window)
@@ -28,23 +41,14 @@ WaylandWindow::create(
         Log::fatal("failed to allocate memory for a window");
         return std::unexpected(Error::OutOfMemory);
     }
+    window->m_shm = shm_;
 
     if (auto result = window->create_surface(compositor_); !result)
     {
         return std::unexpected(std::move(result).error());
     }
 
-    if (auto result = window->create_xdg_surface(wm_base_); !result)
-    {
-        return std::unexpected(std::move(result).error());
-    }
-
-    if (auto result = window->create_toplevel(); !result)
-    {
-        return std::unexpected(std::move(result).error());
-    }
-
-    if (auto result = window->register_listeners(); !result)
+    if (auto result = window->create_frame(libdecor_context_, create_info_); !result)
     {
         return std::unexpected(std::move(result).error());
     }
@@ -54,15 +58,25 @@ WaylandWindow::create(
 
 WaylandWindow::~WaylandWindow()
 {
-    if (m_surface == nullptr)
+    Log::verbose("destroying window");
+
+    if (m_frame != nullptr)
     {
-        Log::warning("surface is already null on destruction");
-        return;
+        libdecor_frame_unref(m_frame);
+        m_frame = nullptr;
     }
 
-    Log::verbose("destroying window");
-    wl_surface_destroy(m_surface);
-    m_surface = nullptr;
+    if (m_buffer != nullptr)
+    {
+        wl_buffer_destroy(m_buffer);
+        m_buffer = nullptr;
+    }
+
+    if (m_surface != nullptr)
+    {
+        wl_surface_destroy(m_surface);
+        m_surface = nullptr;
+    }
 }
 
 WaylandWindow::WaylandWindow(const WindowCreateInfo& create_info_)
@@ -83,94 +97,98 @@ std::expected<void, Error> WaylandWindow::create_surface(wl_compositor* composit
     return {};
 }
 
-std::expected<void, Error> WaylandWindow::create_xdg_surface(xdg_wm_base* wm_base_)
+std::expected<void, Error>
+WaylandWindow::create_frame(libdecor* libdecor_context_, const WindowCreateInfo& create_info_)
 {
-    m_xdg_surface = xdg_wm_base_get_xdg_surface(wm_base_, m_surface);
-    if (m_xdg_surface == nullptr)
+    m_frame = libdecor_decorate(libdecor_context_, m_surface, &s_frame_interface, this);
+    if (m_frame == nullptr)
     {
-        Log::fatal("failed to create xdg surface");
+        Log::fatal("failed to create libdecor frame");
         return std::unexpected(Error::CreationFailed);
     }
 
-    Log::verbose("created xdg surface successfully");
+    libdecor_frame_set_app_id(m_frame, "mousse");
+    libdecor_frame_set_title(m_frame, create_info_.title.c_str());
+    libdecor_frame_map(m_frame);
+
+    Log::verbose("created libdecor frame successfully");
     return {};
 }
 
-std::expected<void, Error> WaylandWindow::create_toplevel()
+std::expected<void, Error> WaylandWindow::attach_placeholder_buffer()
 {
-    m_xdg_toplevel = xdg_surface_get_toplevel(m_xdg_surface);
-    if (m_xdg_toplevel == nullptr)
+    const s32 stride = m_width * 4;
+    const auto size = static_cast<std::size_t>(stride) * static_cast<std::size_t>(m_height);
+
+    const int shm_fd = memfd_create("mousse-shm", MFD_CLOEXEC);
+    if (shm_fd == -1 || ftruncate(shm_fd, static_cast<off_t>(size)) == -1)
     {
-        Log::fatal("failed to create xdg toplevel");
+        Log::fatal("failed to create shared memory for the window buffer");
+        if (shm_fd != -1)
+        {
+            close(shm_fd);
+        }
         return std::unexpected(Error::CreationFailed);
     }
 
-    Log::verbose("created xdg toplevel successfully");
-    return {};
-}
-
-std::expected<void, Error> WaylandWindow::register_listeners()
-{
-    m_xdg_surface_listener = {
-        .configure = &WaylandWindow::on_xdg_surface_configure,
-    };
-    m_xdg_toplevel_listener = {
-        .configure = &WaylandWindow::on_toplevel_configure,
-        .close = &WaylandWindow::on_toplevel_close,
-        .configure_bounds = &WaylandWindow::on_toplevel_configure_bounds,
-        .wm_capabilities = &WaylandWindow::on_toplevel_wm_capabilities,
-    };
-
-    if (xdg_surface_add_listener(m_xdg_surface, &m_xdg_surface_listener, this) != 0 ||
-        xdg_toplevel_add_listener(m_xdg_toplevel, &m_xdg_toplevel_listener, this) != 0)
+    void* pixels = mmap(nullptr, size, PROT_READ | PROT_WRITE, MAP_SHARED, shm_fd, 0);
+    if (pixels == MAP_FAILED)
     {
-        Log::fatal("failed to add xdg listeners");
+        Log::fatal("failed to map shared memory for the window buffer");
+        close(shm_fd);
         return std::unexpected(Error::CreationFailed);
     }
 
+    constexpr u32 color_dark_grey = 0xFF303030u;
+    std::fill_n(static_cast<std::uint32_t*>(pixels), size / 4, color_dark_grey);
+    munmap(pixels, size);
+
+    wl_shm_pool* pool = wl_shm_create_pool(m_shm, shm_fd, static_cast<s32>(size));
+    m_buffer =
+        wl_shm_pool_create_buffer(pool, 0, m_width, m_height, stride, WL_SHM_FORMAT_XRGB8888);
+    wl_shm_pool_destroy(pool);
+    close(shm_fd);
+
+    wl_surface_attach(m_surface, m_buffer, 0, 0);
+    wl_surface_damage_buffer(m_surface, 0, 0, m_width, m_height);
     wl_surface_commit(m_surface);
-
-    Log::verbose("registered xdg listeners successfully");
     return {};
 }
 
-void WaylandWindow::on_xdg_surface_configure(
-    [[maybe_unused]] void* user_data_,
-    xdg_surface* xdg_surface_,
-    std::uint32_t serial_)
+void WaylandWindow::on_frame_configure(
+    libdecor_frame* frame_, libdecor_configuration* configuration_, void* user_data_)
 {
-    xdg_surface_ack_configure(xdg_surface_, serial_);
-    Log::verbose("acknowledged xdg surface configure");
+    auto* self = static_cast<WaylandWindow*>(user_data_);
+
+    // Stays unchanged if the compositor leaves the size to the client
+    int width = self->m_width;
+    int height = self->m_height;
+    libdecor_configuration_get_content_size(configuration_, frame_, &width, &height);
+    self->m_width = width;
+    self->m_height = height;
+
+    libdecor_state* state = libdecor_state_new(width, height);
+    libdecor_frame_commit(frame_, state, configuration_);
+    libdecor_state_free(state);
+
+    if (!self->m_configured)
+    {
+        self->m_configured = true;
+        if (!self->attach_placeholder_buffer())
+        {
+            self->m_should_close = true;
+        }
+    }
 }
 
-void WaylandWindow::on_toplevel_configure(
-    [[maybe_unused]] void* user_data_,
-    [[maybe_unused]] xdg_toplevel* toplevel_,
-    std::int32_t width_,
-    std::int32_t height_,
-    [[maybe_unused]] wl_array* states_)
+void WaylandWindow::on_frame_close([[maybe_unused]] libdecor_frame* frame_, void* user_data_)
 {
-    Log::verbose(std::format("toplevel configure: {}x{}", width_, height_));
+    auto* self = static_cast<WaylandWindow*>(user_data_);
+    self->m_should_close = true;
 }
 
-void WaylandWindow::on_toplevel_close(
-    [[maybe_unused]] void* user_data_,
-    [[maybe_unused]] xdg_toplevel* toplevel_)
+void WaylandWindow::on_frame_commit([[maybe_unused]] libdecor_frame* frame_, void* user_data_)
 {
-    Log::verbose("toplevel close requested");
-}
-
-void WaylandWindow::on_toplevel_configure_bounds(
-    [[maybe_unused]] void* user_data_,
-    [[maybe_unused]] xdg_toplevel* toplevel_,
-    [[maybe_unused]] std::int32_t width_,
-    [[maybe_unused]] std::int32_t height_)
-{
-}
-
-void WaylandWindow::on_toplevel_wm_capabilities(
-    [[maybe_unused]] void* user_data_,
-    [[maybe_unused]] xdg_toplevel* toplevel_,
-    [[maybe_unused]] wl_array* capabilities_)
-{
+    auto* self = static_cast<WaylandWindow*>(user_data_);
+    wl_surface_commit(self->m_surface);
 }
