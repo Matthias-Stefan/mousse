@@ -48,7 +48,8 @@ private:
     /// @brief Attaches a solid gray shm buffer so the window becomes visible.
     [[nodiscard]] std::expected<void, Error> attach_placeholder_buffer();
 
-    /// @brief Applies the configured content size, commits the frame state and attaches the first buffer.
+    /// @brief Applies the configured content size, commits the frame state and attaches the first
+    /// buffer.
     static void on_frame_configure(
         libdecor_frame* frame_, libdecor_configuration* configuration_, void* user_data_);
 
@@ -58,7 +59,8 @@ private:
     /// @brief Commits the surface after libdecor changed the decorations.
     static void on_frame_commit(libdecor_frame* frame_, void* user_data_);
 
-    /// @brief Callbacks for libdecor frame events, non-const because libdecor takes a mutable pointer.
+    /// @brief Callbacks for libdecor frame events, non-const because libdecor takes a mutable
+    /// pointer.
     static libdecor_frame_interface s_frame_interface;
 
 private:
@@ -76,7 +78,4 @@ private:
 
     /// @brief @c true after the first configure.
     b8 m_configured = false;
-
-    /// @brief @c true after the compositor requested close.
-    b8 m_should_close = false;
 };

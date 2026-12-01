@@ -7,11 +7,15 @@
 
 #pragma once
 
+#include <cstddef>
 #include <expected>
+#include <functional>
 #include <memory>
+#include <unordered_map>
 #include <vector>
 
 #include "mousse/core/error.hpp"
+#include "mousse/core/id/common_ids.hpp"
 #include "mousse/platform/platform_create_info.hpp"
 #include "mousse/platform/platform_keyboard.hpp"
 #include "mousse/platform/platform_window.hpp"
@@ -34,6 +38,12 @@ public:
     Platform(Platform&&) = delete;
     Platform& operator=(Platform&&) = delete;
 
+    /// @brief Requests the application to quit.
+    void request_shutdown()
+    {
+        m_shutdown_request = true;
+    }
+
     /// @brief Returns whether the OS has requested the application to quit.
     /// @return @c true if a shutdown was requested, otherwise @c false.
     [[nodiscard]] bool has_shutdown_request() const
@@ -46,6 +56,8 @@ protected:
 
 private:
     [[maybe_unused]] PlatformCreateInfo m_create_info{};
+
+    /// @brief
     bool m_shutdown_request = false;
 
     //~================================================================================
@@ -67,19 +79,48 @@ public:
     /// @return The window, or @c nullptr if the handle is invalid.
     [[nodiscard]] Window* get_window(WindowHandle handle_);
 
+    /// @brief Registers a callback invoked when a window requests to close.
+    /// @param callback_ is the @ref WindowClosedCallback to invoke.
+    /// @return The @ref CallbackId to deregister the callback with.
+    [[nodiscard]] CallbackId register_window_closed_callback(WindowClosedCallback callback_);
+
+    /// @brief Removes a callback registered with @ref register_window_closed_callback.
+    /// @param callback_id_ is the @ref CallbackId returned on registration.
+    void deregister_window_closed_callback(CallbackId callback_id_);
+
+    /// @brief Invokes all registered window closed callbacks.
+    /// @param window_handle_ is the @ref WindowHandle of the window that requests to close.
+    /// @return Nothing on success, otherwise the @ref Error of the first failing callback.
+    [[nodiscard]] std::expected<void, Error> notify_window_closed(WindowHandle window_handle_);
+
 protected:
+    /// @brief Creates the platform specific window.
     [[nodiscard]] virtual std::expected<std::unique_ptr<Window>, Error>
     make_window(const WindowCreateInfo& create_info_) = 0;
 
+    /// @brief Destroys all windows, so derived platforms can do it before releasing what the
+    /// windows need.
+    void destroy_all_windows();
+
 private:
+    /// @brief Owns a window and tells apart reuses of the same slot.
     struct WindowSlot
     {
+        /// @brief Window owned by the slot, @c nullptr if the slot is free.
         std::unique_ptr<Window> window;
+
+        /// @brief Incremented each time the slot is freed, invalidates old handles.
         u32 generation = 0;
     };
 
+    /// @brief All window slots, indexed by the slot index of a @ref WindowHandle.
     std::vector<WindowSlot> m_window_slots{};
+
+    /// @brief Indices of free slots, reused before @c m_window_slots grows.
     std::vector<u32> m_free_window_slots{};
+
+    /// @brief Callbacks invoked when a window requests to close.
+    std::unordered_map<CallbackId, WindowClosedCallback> m_window_closed_callbacks{};
 
     //~================================================================================
     // Messages
@@ -108,5 +149,6 @@ public:
     }
 
 private:
+    /// @brief
     PlatformKeyboard m_keyboard{};
 };

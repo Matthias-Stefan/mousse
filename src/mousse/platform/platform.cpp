@@ -52,7 +52,12 @@ std::expected<WindowHandle, Error> Platform::create_window(const WindowCreateInf
     WindowSlot& slot = m_window_slots[slot_index];
     slot.window = std::move(make_window_result).value();
 
-    return WindowHandle{.index = slot_index, .generation = slot.generation};
+    const WindowHandle window_handle{.index = slot_index, .generation = slot.generation};
+    slot.window->set_handle(window_handle);
+    slot.window->set_close_callback([this](WindowHandle closed_handle_)
+                                    { return notify_window_closed(closed_handle_); });
+
+    return window_handle;
 }
 
 void Platform::destroy_window(WindowHandle& handle_)
@@ -62,15 +67,71 @@ void Platform::destroy_window(WindowHandle& handle_)
         Log::warning("unable to destroy an invalid handle");
         return;
     }
-}
 
-Window* Platform::get_window(WindowHandle handle_)
-{
-    if (handle_ == INVALID_HANDLE)
+    if (handle_.index >= m_window_slots.size())
     {
-        Log::error("unable to provide window due to an invalid handle");
-        return nullptr;
+        Log::warning("unable to destroy a window: handle out of range");
+        return;
     }
 
-    return nullptr;
+    WindowSlot& slot = m_window_slots[handle_.index];
+    if (slot.generation != handle_.generation || slot.window == nullptr)
+    {
+        Log::warning("unable to destroy a window: stale handle");
+        return;
+    }
+
+    slot.window.reset();
+    ++slot.generation;
+    m_free_window_slots.push_back(handle_.index);
+    handle_ = INVALID_HANDLE;
+}
+
+CallbackId Platform::register_window_closed_callback(WindowClosedCallback callback_)
+{
+    if (!callback_)
+    {
+        Log::warning("failed to register window closed callback: callback is empty");
+        return CallbackId{};
+    }
+
+    const CallbackId callback_id = CallbackId::next();
+    m_window_closed_callbacks.emplace(callback_id, std::move(callback_));
+    return callback_id;
+}
+
+void Platform::deregister_window_closed_callback(CallbackId callback_id_)
+{
+    if (!callback_id_.is_valid())
+    {
+        Log::warning("failed to deregister window closed callback: invalid callback id");
+        return;
+    }
+
+    if (m_window_closed_callbacks.erase(callback_id_) == 0)
+    {
+        Log::warning("failed to deregister window closed callback: unknown callback id");
+    }
+}
+
+std::expected<void, Error> Platform::notify_window_closed(WindowHandle window_handle_)
+{
+    request_shutdown();
+
+    // Copy, a callback may deregister itself while we iterate
+    const auto callbacks = m_window_closed_callbacks;
+    for (const auto& [callback_id, callback] : callbacks)
+    {
+        if (auto result = callback(window_handle_); !result)
+        {
+            return std::unexpected(std::move(result).error());
+        }
+    }
+    return {};
+}
+
+void Platform::destroy_all_windows()
+{
+    m_window_slots.clear();
+    m_free_window_slots.clear();
 }

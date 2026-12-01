@@ -18,8 +18,9 @@
 
 #include "mousse/core/error.hpp"
 #include "mousse/log/log.hpp"
-#include "mousse/platform/linux/wayland/wayland_window.hpp"
+#include "mousse/memory/memory_tag.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"
+#include "mousse/platform/linux/wayland/wayland_window.hpp"
 
 
 libdecor_interface WaylandPlatform::s_libdecor_interface = []
@@ -79,6 +80,8 @@ WaylandPlatform::create(PlatformCreateInfo create_info_)
 
 WaylandPlatform::~WaylandPlatform()
 {
+    destroy_all_windows();
+
     if (m_libdecor != nullptr)
     {
         libdecor_unref(m_libdecor);

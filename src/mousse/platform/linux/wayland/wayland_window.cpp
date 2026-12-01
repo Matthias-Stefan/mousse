@@ -160,7 +160,6 @@ void WaylandWindow::on_frame_configure(
 {
     auto* self = static_cast<WaylandWindow*>(user_data_);
 
-    // Stays unchanged if the compositor leaves the size to the client
     int width = self->m_width;
     int height = self->m_height;
     libdecor_configuration_get_content_size(configuration_, frame_, &width, &height);
@@ -176,7 +175,7 @@ void WaylandWindow::on_frame_configure(
         self->m_configured = true;
         if (!self->attach_placeholder_buffer())
         {
-            self->m_should_close = true;
+            self->request_close();
         }
     }
 }
@@ -184,7 +183,7 @@ void WaylandWindow::on_frame_configure(
 void WaylandWindow::on_frame_close([[maybe_unused]] libdecor_frame* frame_, void* user_data_)
 {
     auto* self = static_cast<WaylandWindow*>(user_data_);
-    self->m_should_close = true;
+    self->request_close();
 }
 
 void WaylandWindow::on_frame_commit([[maybe_unused]] libdecor_frame* frame_, void* user_data_)
