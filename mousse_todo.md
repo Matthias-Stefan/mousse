@@ -1,8 +1,8 @@
 # Mousse TODO
 
 ## Windowing
-- [ ] Visible window (Wayland: `wl_shm` buffer, attach and commit after configure)
-- [ ] Window title via `WindowCreateInfo`
+- [x] Visible window (Wayland: `wl_shm` buffer, attach and commit after configure)
+- [x] Window title via `WindowCreateInfo`
 - [ ] Close request sets platform shutdown flag
 - [ ] Resize handling (configure -> new size)
 - [ ] Minimize, maximize, fullscreen
@@ -10,7 +10,7 @@
 - [ ] Multiple windows (handle-based access)
 - [ ] DPI / scale factor
 - [ ] Cursor: visibility, shape, lock/confine
-- [ ] Window decorations on GNOME (`libdecor`)
+- [x] Window decorations on GNOME (`libdecor`)
 - [ ] Monitor enumeration (size, refresh rate)
 
 ## Input
@@ -71,7 +71,7 @@
 - [ ] Swapchain recreation on resize
 
 ## Build and tooling
-- [ ] `mousse_build.sh`: ASan as opt-in argument
+- [x] `mousse_build.sh`: ASan as opt-in argument
 - [ ] Custom allocator: ASan guard on Linux too
 - [ ] Generate `compile_commands.json`
 - [ ] Release configuration

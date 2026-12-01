@@ -7,9 +7,7 @@
 
 #pragma once
 
-#include <cstddef>
 #include <expected>
-#include <functional>
 #include <memory>
 #include <unordered_map>
 #include <vector>
