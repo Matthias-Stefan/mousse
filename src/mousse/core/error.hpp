@@ -24,5 +24,5 @@ enum class Error
     ResourceExhausted,
 
     /// @brief A memory allocation failed.
-    OutOfMemory
+    OutOfMemory,
 };

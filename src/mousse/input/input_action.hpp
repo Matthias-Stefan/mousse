@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "mousse/input/input_action_type.hpp"
+#include "mousse/input/input_types.hpp"
 
 
 /// @brief Description of an input action: what kind of value it produces.

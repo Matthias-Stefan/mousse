@@ -12,6 +12,7 @@
 class InputAction;
 class InputMapping;
 class InputMappingGroup;
+class InputBinding;
 
 /// @brief Handle to an @ref InputAction.
 using InputActionHandle = Handle<InputAction>;
@@ -21,3 +22,6 @@ using InputMappingHandle = Handle<InputMapping>;
 
 /// @brief Handle to an @ref InputMappingGroup.
 using InputMappingGroupHandle = Handle<InputMappingGroup>;
+
+/// @brief Handle to an @ref InputBinding.
+using InputBindingHandle = Handle<InputBinding>;

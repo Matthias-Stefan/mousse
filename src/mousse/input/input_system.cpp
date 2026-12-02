@@ -8,12 +8,15 @@
 #include "mousse/input/input_system.hpp"
 
 #include <expected>
-#include <handleapi.h>
+#include <functional>
+#include <utility>
 
 #include "mousse/core/handle.hpp"
 #include "mousse/input/input_action.hpp"
-#include "mousse/input/input_action_type.hpp"
+#include "mousse/input/input_binding.hpp"
 #include "mousse/input/input_mapping_group.hpp"
+#include "mousse/input/input_types.hpp"
+#include "mousse/memory/memory_tag.hpp"
 
 
 std::expected<InputActionHandle, Error>
@@ -21,31 +24,29 @@ InputSystem::add_input_action(InputActionType action_type_)
 {
     if (action_type_ >= InputActionType::Count)
     {
-        Log::error("invalid input action type");
+        Log::error_fn("invalid input action type");
         return std::unexpected(Error::InvalidArgument);
     }
 
-    InputAction input_action(action_type_);
-
-    auto create_handle_result = m_actions.create_handle(std::move(input_action));
-    if (!create_handle_result)
-    {
-        return std::unexpected(std::move(create_handle_result).error());
-    }
-
-    return create_handle_result.value();
+    return m_actions.create_handle(InputAction(action_type_), MemoryTag::Input);
 }
 
 std::expected<InputMappingGroupHandle, Error>
 InputSystem::add_input_mapping_group()
 {
-    auto create_handle_result = m_mapping_groups.create_handle(InputMappingGroup{});
-    if (!create_handle_result)
+    return m_mapping_groups.create_handle(InputMappingGroup{}, MemoryTag::Input);
+}
+
+std::expected<void, Error>
+InputSystem::remove_input_mapping_group(InputMappingGroupHandle& group_handle_)
+{
+    if (!m_mapping_groups.destroy_handle(group_handle_))
     {
-        return std::unexpected(std::move(create_handle_result).error());
+        Log::error_fn("unknown mapping group handle");
+        return std::unexpected(Error::InvalidArgument);
     }
 
-    return create_handle_result.value();
+    return {};
 }
 
 std::expected<InputMappingHandle, Error>
@@ -54,22 +55,76 @@ InputSystem::add_input_mapping(
 {
     if (key_code_ >= KeyCode::Count)
     {
-        Log::error("failed to add input mapping: invalid key code");
+        Log::error_fn("invalid key code");
         return std::unexpected(Error::InvalidArgument);
     }
 
     if (m_actions.get(action_handle_) == nullptr)
     {
-        Log::error("failed to add input mapping: unknown action handle");
+        Log::error_fn("unknown action handle");
         return std::unexpected(Error::InvalidArgument);
     }
 
     InputMappingGroup* mapping_group = m_mapping_groups.get(group_handle_);
     if (mapping_group == nullptr)
     {
-        Log::error("failed to add input mapping: unknown mapping group handle");
+        Log::error_fn("unknown mapping group handle");
         return std::unexpected(Error::InvalidArgument);
     }
 
     return mapping_group->add_input_mapping(action_handle_, key_code_);
+}
+
+std::expected<void, Error>
+InputSystem::remove_input_mapping(
+    InputMappingGroupHandle group_handle_, InputMappingHandle& mapping_handle_)
+{
+    InputMappingGroup* mapping_group = m_mapping_groups.get(group_handle_);
+    if (mapping_group == nullptr)
+    {
+        Log::error_fn("unknown mapping group handle");
+        return std::unexpected(Error::InvalidArgument);
+    }
+
+    return mapping_group->remove_input_mapping(mapping_handle_);
+}
+
+std::expected<InputBindingHandle, Error>
+InputSystem::add_input_binding(
+    InputActionHandle action_handle_,
+    InputActionPhase phase_,
+    std::function<void(const InputActionValue&)> on_action_)
+{
+    if (phase_ >= InputActionPhase::Count)
+    {
+        Log::error_fn("invalid input action phase");
+        return std::unexpected(Error::InvalidArgument);
+    }
+
+    if (m_actions.get(action_handle_) == nullptr)
+    {
+        Log::error_fn("unknown action handle");
+        return std::unexpected(Error::InvalidArgument);
+    }
+
+    if (on_action_ == nullptr)
+    {
+        Log::error_fn("invalid callback");
+        return std::unexpected(Error::InvalidArgument);
+    }
+
+    return m_input_bindings.create_handle(
+        InputBinding(action_handle_, phase_, std::move(on_action_)), MemoryTag::Input);
+}
+
+std::expected<void, Error>
+InputSystem::remove_input_binding(InputBindingHandle& binding_handle_)
+{
+    if (!m_input_bindings.destroy_handle(binding_handle_))
+    {
+        Log::error_fn("unknown binding handle");
+        return std::unexpected(Error::InvalidArgument);
+    }
+
+    return {};
 }

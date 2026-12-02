@@ -1,5 +1,5 @@
 /// @copyright Copyright (c) 2026 Mousse. All Rights Reserved.
-/// @file input_action_type.hpp
+/// @file input_types.hpp
 /// @brief
 /// @author Matthias Stefan
 /// @version 0.1
@@ -21,6 +21,17 @@ enum class InputActionType : u8
     Vector2D,
     /// @brief Three analog values.
     Vector3D,
+
+    Count
+};
+
+/// @brief Moment in the life of an input action at which a binding fires.
+enum class InputActionPhase : u8
+{
+    /// @brief The action became active.
+    Started,
+    /// @brief The action became inactive.
+    Completed,
 
     Count
 };

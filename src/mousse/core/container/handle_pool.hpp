@@ -107,7 +107,8 @@ HandlePool<T, Tag>::create_handle(T&& value_, MemoryTag memory_tag_)
 }
 
 template <typename T, typename Tag>
-inline T* HandlePool<T, Tag>::get(Handle<Tag> handle_)
+inline T*
+HandlePool<T, Tag>::get(Handle<Tag> handle_)
 {
     if (handle_.index >= m_slots.size() || m_slots[handle_.index].generation != handle_.generation)
     {
@@ -119,13 +120,15 @@ inline T* HandlePool<T, Tag>::get(Handle<Tag> handle_)
 }
 
 template <typename T, typename Tag>
-inline const T* HandlePool<T, Tag>::get(Handle<Tag> handle_) const
+inline const T*
+HandlePool<T, Tag>::get(Handle<Tag> handle_) const
 {
     return const_cast<HandlePool*>(this)->get(handle_);
 }
 
 template <typename T, typename Tag>
-inline bool HandlePool<T, Tag>::destroy_handle(Handle<Tag>& handle_)
+inline bool
+HandlePool<T, Tag>::destroy_handle(Handle<Tag>& handle_)
 {
     if (handle_.index >= m_slots.size() || m_slots[handle_.index].generation != handle_.generation)
     {
@@ -142,7 +145,8 @@ inline bool HandlePool<T, Tag>::destroy_handle(Handle<Tag>& handle_)
 }
 
 template <typename T, typename Tag>
-inline void HandlePool<T, Tag>::clear()
+inline void
+HandlePool<T, Tag>::clear()
 {
     m_free_indices.clear();
     for (usize slot_count = m_slots.size(); slot_count > 0; --slot_count)

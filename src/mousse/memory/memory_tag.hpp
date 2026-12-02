@@ -16,12 +16,14 @@ enum class MemoryTag : u8
     /// @brief Allocations made outside of any memory scope.
     Untagged = 0,
 
-    /// @brief Allocations of generic containers, e.g. @ref HandlePool.
+    /// @brief Allocations of generic containers.
     Container,
     /// @brief Allocations of the engine core.
     Engine,
-    /// @brief Allocations of the platform layer, e.g. windows.
+    /// @brief Allocations of the platform layer.
     Platform,
+    /// @brief Allocations of the input subsystem.
+    Input,
 
     Count
 };

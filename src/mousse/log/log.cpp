@@ -7,8 +7,11 @@
 
 #include "mousse/log/log.hpp"
 
+#include <array>
 #include <cstdio>
+#include <format>
 
+#include "mousse/core/defines.hpp"
 #include "mousse/log/log_severity.hpp"
 #include "mousse/platform/platform_detect.hpp"
 
@@ -17,37 +20,55 @@
 #endif
 
 
-void Log::info(std::string_view message_, std::source_location location_)
+void
+Log::info(std::string_view message_, std::source_location location_)
 {
     Log::log(message_, location_, LogSeverity::Info);
 }
 
-void Log::success(std::string_view message_, std::source_location location_)
+void
+Log::success(std::string_view message_, std::source_location location_)
 {
     Log::log(message_, location_, LogSeverity::Success);
 }
 
-void Log::warning(std::string_view message_, std::source_location location_)
+void
+Log::warning(std::string_view message_, std::source_location location_)
 {
     Log::log(message_, location_, LogSeverity::Warning);
 }
 
-void Log::error(std::string_view message_, std::source_location location_)
+void
+Log::error(std::string_view message_, std::source_location location_)
 {
     Log::log(message_, location_, LogSeverity::Error);
 }
 
-void Log::fatal(std::string_view message_, std::source_location location_)
+void
+Log::error_fn(std::string_view reason_, std::source_location location_)
+{
+    std::array<char, 1024> buffer{};
+    const auto result = std::format_to_n(
+        buffer.data(), buffer.size() - 1, "{} failed: {}", location_.function_name(), reason_);
+
+    const usize length = static_cast<usize>(result.out - buffer.data());
+    Log::log(std::string_view(buffer.data(), length), location_, LogSeverity::Error);
+}
+
+void
+Log::fatal(std::string_view message_, std::source_location location_)
 {
     Log::log(message_, location_, LogSeverity::Fatal);
 }
 
-void Log::verbose(std::string_view message_, std::source_location location_)
+void
+Log::verbose(std::string_view message_, std::source_location location_)
 {
     Log::log(message_, location_, LogSeverity::Verbose);
 }
 
-void Log::set_console_color([[maybe_unused]] LogSeverity severity_)
+void
+Log::set_console_color([[maybe_unused]] LogSeverity severity_)
 {
 #if defined(MOUSSE_PLATFORM_WINDOWS)
     HANDLE console_handle = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -105,7 +126,8 @@ void Log::set_console_color([[maybe_unused]] LogSeverity severity_)
 #endif
 }
 
-void Log::log(std::string_view message_, std::source_location location_, LogSeverity severity_)
+void
+Log::log(std::string_view message_, std::source_location location_, LogSeverity severity_)
 {
     Log::set_console_color(severity_);
     std::printf(

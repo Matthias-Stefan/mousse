@@ -20,6 +20,9 @@ public:
     [[nodiscard]] std::expected<InputMappingHandle, Error>
     add_input_mapping(InputActionHandle action_handle_, KeyCode key_code_);
 
+    [[nodiscard]] std::expected<void, Error>
+    remove_input_mapping(InputMappingHandle& mapping_handle_);
+
 private:
     HandlePool<InputMapping> m_input_mappings{};
 };

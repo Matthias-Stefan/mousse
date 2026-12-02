@@ -28,12 +28,38 @@ are not documented (an override inherits the documentation of the interface).
 Order: `@brief`, `@param` (declaration order), `@return`. Omit `@param` if there
 are no parameters and `@return` for `void`.
 
+Style:
+
+- Short technical English, one sentence each, ending with a period.
+- No `e.g.`, `etc.` or filler words.
+- Types are referenced with `@ref`, code values with `@c`.
+
+`@brief`:
+
+- Functions: verb in third person (`Creates a window.`).
+- Types and members: noun phrase (`Registered mapping groups.`).
+
+`@param`:
+
+- Form `name_ is the @ref Type ...` (`name_ is the ...` for non-types).
+- Say what it is, not how it is used.
+
+`@return`:
+
+- Form `<Result>, otherwise <failure>.`, success first.
+- Failure is `an @ref Error`, `@c nullptr` or `@c false`.
+- `std::expected<void, Error>` returns `Nothing, otherwise an @ref Error.`
+- `bool` returns `@c true if <condition>, otherwise @c false.`
+
 ```cpp
 /// @brief Creates a window.
 /// @param create_info_ is the @ref WindowCreateInfo describing the window.
-/// @return The window, or an @ref Error if creation fails.
+/// @return The window, otherwise an @ref Error.
 [[nodiscard]] static std::expected<std::unique_ptr<Window>, Error>
 create(const WindowCreateInfo& create_info_);
+
+/// @brief Registered mapping groups.
+HandlePool<InputMappingGroup> m_mapping_groups{};
 ```
 
 ### Rules
