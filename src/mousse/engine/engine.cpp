@@ -32,7 +32,8 @@ std::expected<Engine, Error> Engine::create(EngineCreateInfo create_info_)
 
 std::expected<void, Error> Engine::run()
 {
-    auto create_window_result = m_platform->create_window({.width = 960, .height = 540});
+    auto create_window_result =
+        m_platform->create_window({.title = "Mousse Engine", .width = 960, .height = 540});
     if (!create_window_result)
     {
         return std::unexpected(std::move(create_window_result).error());

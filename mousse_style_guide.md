@@ -19,32 +19,44 @@ Every file starts with this Doxygen block:
 
 Headers continue with `#pragma once` after the block.
 
-## Includes
+## Documentation
 
-Include root is `src/`, project headers are included with their full path from there
-(`"mousse/..."`), never relative (`"../render/window.hpp"`).
+Public functions are documented with `@brief`, `@param` and `@return`. Private
+functions, static callbacks, listeners and members only get a `@brief`. Overrides
+are not documented (an override inherits the documentation of the interface).
 
-Order, one group per block, blank line between groups, alphabetical inside a group:
-
-1. Own header (only in `.cpp` files, verifies that headers are self-contained)
-2. C++ standard library (`<...>`)
-3. Third-party libraries (`<...>`)
-4. Project headers (`"mousse/..."`)
+Order: `@brief`, `@param` (declaration order), `@return`. Omit `@param` if there
+are no parameters and `@return` for `void`.
 
 ```cpp
-// mousse_app.cpp
-#include "mousse/mousse_app.hpp"
-
-#include <expected>
-#include <string>
-
-#include <SDL3/SDL.h>
-
-#include "mousse/mousse_log.hpp"
-#include "mousse/renderer.hpp"
+/// @brief Creates a window.
+/// @param create_info_ is the @ref WindowCreateInfo describing the window.
+/// @return The window, or an @ref Error if creation fails.
+[[nodiscard]] static std::expected<std::unique_ptr<Window>, Error>
+create(const WindowCreateInfo& create_info_);
 ```
 
-Rules:
+### Rules
 
-- Angle brackets for std and third-party, quotes for project headers.
-- Include what you use. Do not rely on transitive includes.
+- Short technical English. No filler like "This function" or "is used to".
+- `@brief`: one line, starts with a verb in third person ("Creates", "Returns"), ends with a period.
+- `@param`: name with its trailing underscore, then a noun phrase. No sentence.
+- `@return`: say what comes back. For `std::expected`, name the value and the error. Do not repeat the type.
+- `@ref` links documented types, functions and enums (`@ref Window`).
+- `@c` marks code: values, fields, macros (`@c nullptr`, `@c true`, `@c m_width`).
+
+```cpp
+/// @brief Checks if the window received a close request.
+/// @return @c true if the window should close.
+```
+
+### Members
+
+Members use a `@brief` block above the declaration, like functions. The brief is
+a noun phrase or a state description, one line, ends with a period.
+
+/// @brief Platform-owned shared memory global, not owned by the window.
+wl_shm* m_shm = nullptr;
+
+/// @brief @c true after the first acked configure.
+b8 m_configured = false;

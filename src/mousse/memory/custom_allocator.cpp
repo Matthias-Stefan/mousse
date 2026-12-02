@@ -11,6 +11,8 @@
 
 #include "mousse/core/defines.hpp"
 #include "mousse/memory/memory_system.hpp"
+#include "mousse/memory/memory_tag.hpp"
+#include "mousse/platform/platform_detect.hpp"
 
 
 #if defined(MOUSSE_PLATFORM_WINDOWS) && defined(__has_feature)
@@ -51,6 +53,13 @@ void* operator new(std::size_t size_)
     }
 
     const MemoryTag tag = MemorySystem::get_active_memory_scope();
+
+    #ifdef MOUSSE_DEBUG
+    if (tag == MemoryTag::Untagged)
+    {
+        MOUSSE_DEBUG_BREAK();
+    }
+    #endif
 
     auto* header = static_cast<MemoryBlockHeader*>(block);
     header->size = size_;

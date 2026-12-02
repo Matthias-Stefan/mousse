@@ -9,6 +9,7 @@
 
 #include <cstdint>
 #include <expected>
+#include <libdecor.h>
 #include <memory>
 #include <wayland-client-protocol.h>
 #include <xdg-shell-client-protocol.h>
@@ -64,6 +65,8 @@ private:
 
     static void on_global_removed(void* data_, wl_registry* registry_, uint32_t name_);
 
+    static void on_libdecor_error(libdecor* context_, libdecor_error error_, const char* message_);
+
 private:
     wl_display* m_display = nullptr;
     wl_registry* m_registry = nullptr;
@@ -73,4 +76,8 @@ private:
     wl_seat* m_seat = nullptr;
     xdg_wm_base* m_wm_base = nullptr;
     xdg_wm_base_listener m_wm_base_listener{};
+    wl_shm* m_shm = nullptr;
+
+    static libdecor_interface s_libdecor_interface;
+    libdecor* m_libdecor = nullptr;
 };

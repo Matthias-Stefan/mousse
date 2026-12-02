@@ -13,7 +13,7 @@
 #include "mousse/platform/platform_detect.hpp"
 
 #if defined(MOUSSE_PLATFORM_WINDOWS)
-#include <windows.h>
+    #include <windows.h>
 #endif
 
 
@@ -110,7 +110,7 @@ void Log::log(std::string_view message_, std::source_location location_, LogSeve
     Log::set_console_color(severity_);
     std::printf(
         "[%s][%s:%u] %.*s\n",
-        to_short_string(severity_).data(),
+        to_short_string_capital(severity_).data(),
         location_.file_name(),
         location_.line(),
         static_cast<int>(message_.size()),

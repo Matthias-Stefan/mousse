@@ -12,6 +12,8 @@
       devShells.${system}.default = pkgs.mkShell {
         hardeningDisable = [ "fortify" ];
 
+        CPATH = "${pkgs.libdecor.dev}/include/libdecor-0";
+
         # Tools that run on the host
         nativeBuildInputs = with pkgs; [
           clang          # clang / clang++ (wrapped)
@@ -24,6 +26,7 @@
         buildInputs = with pkgs; [
           wayland
           wayland-protocols
+          libdecor
           libxkbcommon
           vulkan-loader
           vulkan-headers

@@ -15,3 +15,13 @@
 #else
     #error "Unsupported platform"
 #endif
+
+#if !defined(NDEBUG)
+    #define MOUSSE_DEBUG 1
+#endif
+
+#if defined(MOUSSE_DEBUG)
+    #define MOUSSE_DEBUG_BREAK() __builtin_debugtrap()
+#else
+    #define MOUSSE_DEBUG_BREAK() ((void)0)
+#endif

@@ -38,10 +38,10 @@ mapfile -d '' sources < <(find "$project_folder/src" -name '*.cpp' \
 if ! clang++ "${compile_flags[@]}" "${warning_flags[@]}" "${sanitizer_flags[@]}" \
     -I"$project_folder/src" \
     -isystem "$protocol_folder" \
-    $(pkg-config --cflags wayland-client) \
+    $(pkg-config --cflags wayland-client libdecor-0) \
     "${sources[@]}" \
     "${protocol_objects[@]}" \
-    $(pkg-config --libs wayland-client) \
+    $(pkg-config --libs wayland-client libdecor-0) \
     -o "$build_folder/mousse"; then
     echo "Build failed."
     exit 1
