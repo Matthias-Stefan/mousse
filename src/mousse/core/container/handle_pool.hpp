@@ -80,7 +80,7 @@ template <typename T, typename Tag>
 inline std::expected<Handle<Tag>, Error>
 HandlePool<T, Tag>::create_handle(T&& value_, MemoryTag memory_tag_)
 {
-    MemoryTagScope memory_scope(memory_tag_);
+    MEMORY_TAG_SCOPE(memory_tag_);
 
     u32 slot_index = 0;
     if (!m_free_indices.empty())

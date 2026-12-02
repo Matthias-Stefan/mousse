@@ -14,6 +14,7 @@
 #include "mousse/core/error.hpp"
 #include "mousse/core/handle.hpp"
 #include "mousse/log/log.hpp"
+#include "mousse/memory/memory_tag.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"
 #include "mousse/platform/platform_window.hpp"
 
@@ -25,7 +26,7 @@ Platform::Platform(PlatformCreateInfo create_info_)
 
 std::expected<WindowHandle, Error> Platform::create_window(const WindowCreateInfo& create_info_)
 {
-    MemoryTagScope memory_scope(MemoryTag::Platform);
+    MEMORY_TAG_SCOPE(MemoryTag::Platform);
 
     if (create_info_.width == 0 || create_info_.height == 0)
     {
@@ -65,6 +66,8 @@ void Platform::destroy_window(WindowHandle& handle_)
 
 CallbackId Platform::register_window_closed_callback(WindowClosedCallback callback_)
 {
+    MEMORY_TAG_SCOPE(MemoryTag::Platform);
+
     if (!callback_)
     {
         Log::warning("failed to register window closed callback: callback is empty");
@@ -108,4 +111,10 @@ std::expected<void, Error> Platform::notify_window_closed(WindowHandle window_ha
 void Platform::destroy_all_windows()
 {
     m_windows.clear();
+}
+
+std::expected<void, Error> Platform::milk_messages()
+{
+    m_keyboard.update();
+    return pump_messages();
 }

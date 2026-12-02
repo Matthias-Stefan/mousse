@@ -22,6 +22,5 @@ enum class InputActionType : u8
     /// @brief Three analog values.
     Vector3D,
 
-    /// @brief Number of types, not a valid type itself.
     Count
 };

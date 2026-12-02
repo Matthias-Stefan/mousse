@@ -17,10 +17,8 @@
 #include <xdg-shell-client-protocol.h>
 
 #include "mousse/core/error.hpp"
-#include "mousse/log/log.hpp"
 #include "mousse/memory/memory_tag.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"
-#include "mousse/platform/linux/wayland/wayland_window.hpp"
 
 
 libdecor_interface WaylandPlatform::s_libdecor_interface = []
@@ -33,7 +31,7 @@ libdecor_interface WaylandPlatform::s_libdecor_interface = []
 std::expected<std::unique_ptr<Platform>, Error>
 WaylandPlatform::create(PlatformCreateInfo create_info_)
 {
-    MemoryTagScope memory_scope(MemoryTag::Platform);
+    MEMORY_TAG_SCOPE(MemoryTag::Platform);
 
     auto platform = std::unique_ptr<WaylandPlatform>(new (std::nothrow)
                                                          WaylandPlatform(std::move(create_info_)));
@@ -126,7 +124,7 @@ WaylandPlatform::~WaylandPlatform()
     }
 }
 
-std::expected<void, Error> WaylandPlatform::milk_messages()
+std::expected<void, Error> WaylandPlatform::pump_messages()
 {
     while (wl_display_prepare_read(m_display) != 0)
     {

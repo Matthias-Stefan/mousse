@@ -35,7 +35,7 @@ public:
 
     ~WaylandPlatform() override;
 
-    [[nodiscard]] std::expected<void, Error> milk_messages() override;
+    [[nodiscard]] std::expected<void, Error> pump_messages() override;
 
 protected:
     [[nodiscard]] std::expected<std::unique_ptr<Window>, Error>

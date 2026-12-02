@@ -40,7 +40,7 @@ std::expected<std::unique_ptr<Platform>, Error> Platform::create(PlatformCreateI
     return WindowsPlatform::create(std::move(create_info_));
 }
 
-std::expected<void, Error> WindowsPlatform::milk_messages()
+std::expected<void, Error> WindowsPlatform::pump_messages()
 {
     MSG message{};
     while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
@@ -72,7 +72,7 @@ std::expected<void, Error> WindowsPlatform::milk_messages()
 std::expected<std::unique_ptr<Platform>, Error>
 WindowsPlatform::create(PlatformCreateInfo create_info_)
 {
-    MemoryTagScope memory_scope(MemoryTag::Platform);
+    MEMORY_TAG_SCOPE(MemoryTag::Platform);
 
     auto platform = std::unique_ptr<WindowsPlatform>(new (std::nothrow)
                                                          WindowsPlatform(std::move(create_info_)));

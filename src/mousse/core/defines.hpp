@@ -54,3 +54,6 @@ inline constexpr f64 F64_MAX = std::numeric_limits<f64>::max();
 
 using b8 = bool;
 using usize = std::size_t;
+
+#define MOUSSE_CONCAT_INNER(left, right) left##right
+#define MOUSSE_CONCAT(left, right) MOUSSE_CONCAT_INNER(left, right)

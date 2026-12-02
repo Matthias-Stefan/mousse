@@ -1,6 +1,6 @@
 /// @copyright Copyright (c) 2026 Mousse. All Rights Reserved.
 /// @file memory_tag_scope.cpp
-/// @brief
+/// @brief Scope guard that sets the active memory tag.
 /// @author Matthias Stefan
 /// @version 0.1
 /// @date 2026-11-30

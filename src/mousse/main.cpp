@@ -12,7 +12,8 @@
 
 int main()
 {
-    auto engine_result = Engine::create({});
+    auto engine_result =
+        Engine::create({.main_window = {.title = "Mousse Engine", .width = 960, .height = 540}});
     if (!engine_result)
     {
         return -1;
@@ -31,6 +32,6 @@ int main()
         return 1;
     }
 
-    Log::verbose("Process exited with code 0.");
+    Log::success("Process exited with code 0.");
     return 0;
 }

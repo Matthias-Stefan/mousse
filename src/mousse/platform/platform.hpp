@@ -42,13 +42,6 @@ public:
         m_shutdown_request = true;
     }
 
-    /// @brief Returns whether the OS has requested the application to quit.
-    /// @return @c true if a shutdown was requested, otherwise @c false.
-    [[nodiscard]] bool has_shutdown_request() const
-    {
-        return m_shutdown_request;
-    }
-
 protected:
     explicit Platform(PlatformCreateInfo create_info_);
 
@@ -114,7 +107,12 @@ private:
 public:
     /// @brief Processes the message queue.
     /// @return Nothing on success, otherwise an @ref Error.
-    [[nodiscard]] virtual std::expected<void, Error> milk_messages() = 0;
+    [[nodiscard]] std::expected<void, Error> milk_messages();
+
+protected:
+    /// @brief Processes the platform specific message queue.
+    /// @return Nothing on success, otherwise an @ref Error.
+    [[nodiscard]] virtual std::expected<void, Error> pump_messages() = 0;
 
     //~================================================================================
     // Input

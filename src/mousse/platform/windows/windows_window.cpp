@@ -14,7 +14,7 @@
 std::expected<std::unique_ptr<Window>, Error> WindowsWindow::create(
     const WindowCreateInfo& create_info_, HINSTANCE instance_, LPCWSTR class_name_)
 {
-    MemoryTagScope memory_scope(MemoryTag::Platform);
+    MEMORY_TAG_SCOPE(MemoryTag::Platform);
 
     auto window = std::unique_ptr<WindowsWindow>(new (std::nothrow) WindowsWindow(create_info_));
     if (!window)
