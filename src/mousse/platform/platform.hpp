@@ -16,7 +16,7 @@
 #include "mousse/core/id/common_ids.hpp"
 #include "mousse/platform/input/platform_keyboard.hpp"
 #include "mousse/platform/platform_create_info.hpp"
-#include "mousse/platform/platform_window.hpp"
+#include "mousse/platform/window/platform_window.hpp"
 
 
 /// @brief Is the interface to the operating system (windows, input, events).

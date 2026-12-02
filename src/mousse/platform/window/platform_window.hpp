@@ -13,14 +13,8 @@
 
 #include "mousse/core/defines.hpp"
 #include "mousse/core/error.hpp"
-#include "mousse/core/handle.hpp"
+#include "mousse/platform/window/platform_window_handle.hpp"
 
-
-class Window;
-
-
-/// @brief Identifies a window created by the platform.
-using WindowHandle = Handle<Window>;
 
 /// @brief Called when a window requests to close.
 using WindowClosedCallback = std::function<std::expected<void, Error>(WindowHandle)>;

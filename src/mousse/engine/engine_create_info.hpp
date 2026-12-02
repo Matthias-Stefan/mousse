@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include "mousse/platform/platform_window.hpp"
+#include "mousse/platform/window/platform_window.hpp"
 
 
 /// @brief Describes the engine to create.

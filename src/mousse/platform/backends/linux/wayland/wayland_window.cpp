@@ -5,7 +5,7 @@
 /// @version 0.1
 /// @date 2026-11-29
 
-#include "mousse/platform/linux/wayland/wayland_window.hpp"
+#include "mousse/platform/backends/linux/wayland/wayland_window.hpp"
 
 #include <algorithm>
 #include <cstddef>

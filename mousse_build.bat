@@ -23,7 +23,7 @@ set "sources="
 for /r "%project_folder%src" %%f in (*.cpp) do (
     set "source_path=%%f"
     rem Wayland/Linux code must not be built on Windows
-    if "!source_path:\platform\linux\=!"=="!source_path!" set sources=!sources! "%%f"
+    if "!source_path:\platform\backends\linux\=!"=="!source_path!" set sources=!sources! "%%f"
 )
 
 clang++ %compile_flags% %warning_flags% %sanitizer_flags% ^

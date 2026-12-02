@@ -32,7 +32,7 @@ done
 
 # Collect all .cpp files below src/ except the Windows backend (null-separated, safe for spaces)
 mapfile -d '' sources < <(find "$project_folder/src" -name '*.cpp' \
-    -not -path '*/platform/windows/*' -print0)
+    -not -path '*/platform/backends/windows/*' -print0)
 
 # shellcheck disable=SC2046
 if ! clang++ "${compile_flags[@]}" "${warning_flags[@]}" "${sanitizer_flags[@]}" \

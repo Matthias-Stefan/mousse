@@ -26,5 +26,5 @@ public:
     }
 
 private:
-    InputActionType m_input_action_type = InputActionType::Bool;
+    [[maybe_unused]] InputActionType m_input_action_type = InputActionType::Bool;
 };

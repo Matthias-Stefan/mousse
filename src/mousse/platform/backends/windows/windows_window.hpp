@@ -12,7 +12,7 @@
 #include <windows.h>
 
 #include "mousse/core/error.hpp"
-#include "mousse/platform/platform_window.hpp"
+#include "mousse/platform/window/platform_window.hpp"
 
 
 /// @brief Window backed by a Win32 window handle.

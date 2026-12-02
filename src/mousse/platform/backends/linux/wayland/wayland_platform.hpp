@@ -16,7 +16,7 @@
 
 #include "mousse/core/error.hpp"
 #include "mousse/platform/platform.hpp"
-#include "mousse/platform/platform_window.hpp"
+#include "mousse/platform/window/platform_window.hpp"
 
 
 struct wl_compositor;

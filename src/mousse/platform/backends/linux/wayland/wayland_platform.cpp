@@ -5,7 +5,7 @@
 /// @version 0.1
 /// @date 2026-11-27
 
-#include "mousse/platform/linux/wayland/wayland_platform.hpp"
+#include "mousse/platform/backends/linux/wayland/wayland_platform.hpp"
 
 #include <algorithm>
 #include <cerrno>
@@ -124,7 +124,8 @@ WaylandPlatform::~WaylandPlatform()
     }
 }
 
-std::expected<void, Error> WaylandPlatform::pump_messages()
+std::expected<void, Error>
+WaylandPlatform::pump_messages()
 {
     while (wl_display_prepare_read(m_display) != 0)
     {
@@ -187,7 +188,8 @@ WaylandPlatform::WaylandPlatform(PlatformCreateInfo create_info_)
 {
 }
 
-std::expected<void, Error> WaylandPlatform::connect_to_compositor()
+std::expected<void, Error>
+WaylandPlatform::connect_to_compositor()
 {
     m_display = wl_display_connect(nullptr);
     if (m_display == nullptr)
@@ -200,7 +202,8 @@ std::expected<void, Error> WaylandPlatform::connect_to_compositor()
     return {};
 }
 
-std::expected<void, Error> WaylandPlatform::fetch_registry()
+std::expected<void, Error>
+WaylandPlatform::fetch_registry()
 {
     m_registry = wl_display_get_registry(m_display);
     if (m_registry == nullptr)
@@ -213,7 +216,8 @@ std::expected<void, Error> WaylandPlatform::fetch_registry()
     return {};
 }
 
-std::expected<void, Error> WaylandPlatform::listen_for_globals()
+std::expected<void, Error>
+WaylandPlatform::listen_for_globals()
 {
     m_registry_listener = {
         .global = &WaylandPlatform::on_global_added,
@@ -230,7 +234,8 @@ std::expected<void, Error> WaylandPlatform::listen_for_globals()
     return {};
 }
 
-std::expected<void, Error> WaylandPlatform::sync_with_compositor()
+std::expected<void, Error>
+WaylandPlatform::sync_with_compositor()
 {
     if (wl_display_roundtrip(m_display) == -1)
     {
@@ -242,7 +247,8 @@ std::expected<void, Error> WaylandPlatform::sync_with_compositor()
     return {};
 }
 
-std::expected<void, Error> WaylandPlatform::verify_required_globals()
+std::expected<void, Error>
+WaylandPlatform::verify_required_globals()
 {
     if (m_compositor == nullptr)
     {
@@ -260,13 +266,15 @@ std::expected<void, Error> WaylandPlatform::verify_required_globals()
     return {};
 }
 
-void WaylandPlatform::on_wm_base_ping(
+void
+WaylandPlatform::on_wm_base_ping(
     [[maybe_unused]] void* user_data_, xdg_wm_base* wm_base_, std::uint32_t serial_)
 {
     xdg_wm_base_pong(wm_base_, serial_);
 }
 
-void WaylandPlatform::on_global_added(
+void
+WaylandPlatform::on_global_added(
     void* user_data_,
     wl_registry* registry_,
     std::uint32_t name_,
@@ -303,14 +311,16 @@ void WaylandPlatform::on_global_added(
     }
 }
 
-void WaylandPlatform::on_global_removed(
+void
+WaylandPlatform::on_global_removed(
     [[maybe_unused]] void* user_data_,
     [[maybe_unused]] wl_registry* registry_,
     [[maybe_unused]] std::uint32_t name_)
 {
 }
 
-void WaylandPlatform::on_libdecor_error(
+void
+WaylandPlatform::on_libdecor_error(
     [[maybe_unused]] libdecor* context_,
     [[maybe_unused]] libdecor_error error_,
     const char* message_)

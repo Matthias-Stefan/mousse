@@ -8,17 +8,19 @@
 #pragma once
 
 #include <expected>
-#include <vector>
 
+#include "mousse/core/container/handle_pool.hpp"
 #include "mousse/core/error.hpp"
 #include "mousse/input/input_action.hpp"
-#include "mousse/input/input_action_handle.hpp"
+#include "mousse/input/input_handle.hpp"
+#include "mousse/input/input_mapping_group.hpp"
+#include "mousse/platform/input/platform_key_code.hpp"
 
 
 class InputSystem
 {
 public:
-    InputSystem();
+    InputSystem() = default;
 
     InputSystem(const InputSystem&) = delete;
     InputSystem& operator=(const InputSystem&) = delete;
@@ -26,8 +28,14 @@ public:
     InputSystem& operator=(InputSystem&&) noexcept = default;
 
     [[nodiscard]] std::expected<InputActionHandle, Error>
-    add_input_action(InputAction input_action_);
+    add_input_action(InputActionType action_type_);
+
+    [[nodiscard]] std::expected<InputMappingGroupHandle, Error> add_input_mapping_group();
+
+    [[nodiscard]] std::expected<InputMappingHandle, Error> add_input_mapping(
+        InputMappingGroupHandle group_handle_, InputActionHandle action_handle_, KeyCode key_code_);
 
 private:
-    std::vector<InputAction> m_input_actions{};
+    HandlePool<InputAction> m_actions{};
+    HandlePool<InputMappingGroup> m_mapping_groups{};
 };

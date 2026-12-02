@@ -11,6 +11,9 @@
 /// @brief Error codes returned by fallible operations.
 enum class Error
 {
+    /// @brief An argument had a value that is not allowed.
+    InvalidArgument,
+
     /// @brief An object could not be created.
     CreationFailed,
 

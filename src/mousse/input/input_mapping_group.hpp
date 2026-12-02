@@ -1,5 +1,5 @@
 /// @copyright Copyright (c) 2026 Mousse. All Rights Reserved.
-/// @file input_mapping_group.hpp
+/// @file input_binding_group.hpp
 /// @brief
 /// @author Matthias Stefan
 /// @version 0.1
@@ -7,7 +7,19 @@
 
 #pragma once
 
+#include <expected>
+
+#include "mousse/core/container/handle_pool.hpp"
+#include "mousse/input/input_handle.hpp"
+#include "mousse/input/input_mapping.hpp"
+
 
 class InputMappingGroup
 {
+public:
+    [[nodiscard]] std::expected<InputMappingHandle, Error>
+    add_input_mapping(InputActionHandle action_handle_, KeyCode key_code_);
+
+private:
+    HandlePool<InputMapping> m_input_mappings{};
 };

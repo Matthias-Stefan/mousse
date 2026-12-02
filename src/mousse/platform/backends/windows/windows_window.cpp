@@ -5,7 +5,7 @@
 /// @version 0.1
 /// @date 2026-11-30
 
-#include "mousse/platform/windows/windows_window.hpp"
+#include "mousse/platform/backends/windows/windows_window.hpp"
 
 #include "mousse/log/log.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"

@@ -16,7 +16,7 @@
 #include "mousse/log/log.hpp"
 #include "mousse/memory/memory_tag.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"
-#include "mousse/platform/platform_window.hpp"
+#include "mousse/platform/window/platform_window.hpp"
 
 
 Platform::Platform(PlatformCreateInfo create_info_)
