@@ -1,6 +1,6 @@
 /// @copyright Copyright (c) 2026 Mousse. All Rights Reserved.
 /// @file windows_window.cpp
-/// @brief
+/// @brief Windows implementation of the platform window.
 /// @author Matthias Stefan
 /// @version 0.1
 /// @date 2026-11-30
@@ -16,6 +16,42 @@ std::expected<std::unique_ptr<Window>, Error> WindowsWindow::create(
 {
     MemoryTagScope memory_scope(MemoryTag::Platform);
 
+    auto window = std::unique_ptr<WindowsWindow>(new (std::nothrow) WindowsWindow(create_info_));
+    if (!window)
+    {
+        Log::fatal("failed to allocate memory for the window");
+        return std::unexpected(Error::OutOfMemory);
+    }
+
+    if (auto result = window->create_native_window(create_info_, instance_, class_name_); !result)
+    {
+        return std::unexpected(std::move(result).error());
+    }
+
+    return window;
+}
+
+WindowsWindow::~WindowsWindow()
+{
+    if (m_window_handle == nullptr)
+    {
+        return;
+    }
+
+    Log::verbose("destroying window");
+    SetWindowLongPtrW(m_window_handle, GWLP_USERDATA, 0);
+    DestroyWindow(m_window_handle);
+    m_window_handle = nullptr;
+}
+
+WindowsWindow::WindowsWindow(const WindowCreateInfo& create_info_)
+    : Window(create_info_)
+{
+}
+
+std::expected<void, Error> WindowsWindow::create_native_window(
+    const WindowCreateInfo& create_info_, HINSTANCE instance_, LPCWSTR class_name_)
+{
     RECT window_rect{
         .left = 0,
         .top = 0,
@@ -23,7 +59,7 @@ std::expected<std::unique_ptr<Window>, Error> WindowsWindow::create(
         .bottom = static_cast<LONG>(create_info_.height)};
     AdjustWindowRect(&window_rect, WS_OVERLAPPEDWINDOW, FALSE);
 
-    HWND window_handle = CreateWindowExW(
+    m_window_handle = CreateWindowExW(
         0,
         class_name_,
         L"mousse",
@@ -35,41 +71,43 @@ std::expected<std::unique_ptr<Window>, Error> WindowsWindow::create(
         nullptr,
         nullptr,
         instance_,
-        nullptr);
-    if (window_handle == nullptr)
+        this);
+    if (m_window_handle == nullptr)
     {
         Log::error("failed to create the window");
         return std::unexpected(Error::CreationFailed);
     }
 
-    auto window = std::unique_ptr<WindowsWindow>(new (std::nothrow)
-                                                     WindowsWindow(create_info_, window_handle));
-    if (!window)
-    {
-        DestroyWindow(window_handle);
-        Log::fatal("failed to allocate memory for the window");
-        return std::unexpected(Error::OutOfMemory);
-    }
-
-    ShowWindow(window_handle, SW_SHOW);
-    return window;
+    ShowWindow(m_window_handle, SW_SHOW);
+    return {};
 }
 
-WindowsWindow::~WindowsWindow()
+LRESULT CALLBACK
+WindowsWindow::window_procedure(HWND window_handle_, UINT message_, WPARAM wparam_, LPARAM lparam_)
 {
-    if (m_window_handle == nullptr)
+    auto* window =
+        reinterpret_cast<WindowsWindow*>(GetWindowLongPtrW(window_handle_, GWLP_USERDATA));
+
+    switch (message_)
     {
-        Log::warning("window handle is already null on destruction");
-        return;
+        case WM_NCCREATE:
+        {
+            const auto* create_struct = reinterpret_cast<const CREATESTRUCTW*>(lparam_);
+            SetWindowLongPtrW(
+                window_handle_,
+                GWLP_USERDATA,
+                reinterpret_cast<LONG_PTR>(create_struct->lpCreateParams));
+            return DefWindowProcW(window_handle_, message_, wparam_, lparam_);
+        }
+
+        case WM_CLOSE:
+            if (window != nullptr)
+            {
+                window->request_close();
+            }
+            return 0;
+
+        default:
+            return DefWindowProcW(window_handle_, message_, wparam_, lparam_);
     }
-
-    Log::verbose("destroying window");
-    DestroyWindow(m_window_handle);
-    m_window_handle = nullptr;
-}
-
-WindowsWindow::WindowsWindow(const WindowCreateInfo& create_info_, HWND window_handle_)
-    : Window(create_info_)
-    , m_window_handle(window_handle_)
-{
 }

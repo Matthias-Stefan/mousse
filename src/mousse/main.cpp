@@ -31,5 +31,6 @@ int main()
         return 1;
     }
 
+    Log::verbose("Process exited with code 0.");
     return 0;
 }

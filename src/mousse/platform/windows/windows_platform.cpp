@@ -22,15 +22,6 @@
 /// @brief Name of the registered Win32 window class.
 constexpr const wchar_t* WINDOW_CLASS_NAME = L"MousseWindowClass";
 
-/// @brief Handles messages sent to a Mousse window.
-/// @param window_handle_ is the receiving window.
-/// @param message_ is the message, e.g. @c WM_CLOSE.
-/// @param wparam_ is the first message parameter.
-/// @param lparam_ is the second message parameter.
-/// @return @c 0 if handled here, otherwise the result of @c DefWindowProcW.
-LRESULT CALLBACK
-win32_window_procedure(HWND window_handle_, UINT message_, WPARAM wparam_, LPARAM lparam_);
-
 /// @brief Updates the key state from a Win32 key message.
 /// @param keyboard_ is the @ref PlatformKeyboard to update.
 /// @param message_ is one of @c WM_KEYDOWN, @c WM_KEYUP, @c WM_SYSKEYDOWN, @c WM_SYSKEYUP.
@@ -123,7 +114,7 @@ std::expected<void, Error> WindowsPlatform::register_window_class()
     WNDCLASSEXW window_class{};
     window_class.cbSize = sizeof(WNDCLASSEXW);
     window_class.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC;
-    window_class.lpfnWndProc = win32_window_procedure;
+    window_class.lpfnWndProc = &WindowsWindow::window_procedure;
     window_class.hInstance = m_instance;
     window_class.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     window_class.lpszClassName = WINDOW_CLASS_NAME;
@@ -134,24 +125,8 @@ std::expected<void, Error> WindowsPlatform::register_window_class()
         return std::unexpected(Error::CreationFailed);
     }
 
+    m_window_class_registered = true;
     return {};
-}
-
-LRESULT CALLBACK
-win32_window_procedure(HWND window_handle_, UINT message_, WPARAM wparam_, LPARAM lparam_)
-{
-    switch (message_)
-    {
-        case WM_CLOSE:
-            DestroyWindow(window_handle_);
-            return 0;
-        case WM_DESTROY:
-            PostQuitMessage(0);
-            return 0;
-
-        default:
-            return DefWindowProcW(window_handle_, message_, wparam_, lparam_);
-    }
 }
 
 void win32_process_keyboard(PlatformKeyboard& keyboard_, UINT message_, LPARAM lparam_)

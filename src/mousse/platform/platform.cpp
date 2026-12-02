@@ -33,7 +33,7 @@ std::expected<WindowHandle, Error> Platform::create_window(const WindowCreateInf
         return std::unexpected(Error::CreationFailed);
     }
 
-    std::expected<std::unique_ptr<Window>, Error> make_window_result = make_window(create_info_);
+    auto make_window_result = make_window(create_info_);
     if (!make_window_result)
     {
         return std::unexpected(std::move(make_window_result).error());
@@ -41,8 +41,7 @@ std::expected<WindowHandle, Error> Platform::create_window(const WindowCreateInf
     std::unique_ptr<Window> window = std::move(make_window_result).value();
     Window* window_ptr = window.get();
 
-    std::expected<WindowHandle, Error> create_handle_result =
-        m_windows.create_handle(std::move(window));
+    auto create_handle_result = m_windows.create_handle(std::move(window));
     if (!create_handle_result)
     {
         return std::unexpected(std::move(create_handle_result).error());
@@ -95,7 +94,6 @@ std::expected<void, Error> Platform::notify_window_closed(WindowHandle window_ha
 {
     request_shutdown();
 
-    // Copy, a callback may deregister itself while we iterate
     const auto callbacks = m_window_closed_callbacks;
     for (const auto& [callback_id, callback] : callbacks)
     {

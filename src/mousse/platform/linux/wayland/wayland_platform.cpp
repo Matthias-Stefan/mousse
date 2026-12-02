@@ -178,7 +178,6 @@ WaylandPlatform::make_window(const WindowCreateInfo& create_info_)
     auto window = WaylandWindow::create(create_info_, m_compositor, m_libdecor, m_shm);
     if (window)
     {
-        // Temporary: pull in the first configure until the event loop exists
         wl_display_roundtrip(m_display);
     }
 
