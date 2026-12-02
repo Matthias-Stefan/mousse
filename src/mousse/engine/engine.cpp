@@ -9,28 +9,46 @@
 
 #include <format>
 
+#include "mousse/core/defines.hpp"
 #include "mousse/core/error.hpp"
+#include "mousse/input/input_handle.hpp"
+#include "mousse/input/input_system.hpp"
+#include "mousse/input/input_types.hpp"
 #include "mousse/log/log.hpp"
 #include "mousse/memory/memory_system.hpp"
 #include "mousse/memory/memory_tag.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"
 
 
-std::expected<Engine, Error> Engine::create(EngineCreateInfo create_info_)
+std::expected<Engine, Error>
+Engine::create(EngineCreateInfo create_info_)
 {
-    auto platform_result = Platform::create({});
-    if (!platform_result)
-    {
-        return std::unexpected(std::move(platform_result).error());
-    }
+    TRY_EXPECTED(platform, Platform::create({}));
+    Engine engine(std::move(create_info_), std::move(platform));
 
-    Engine engine(std::move(create_info_), std::move(platform_result.value()));
+    InputSystem& input_system = engine.get_input_system();
+    TRY_EXPECTED(test_action_handle, input_system.add_input_action(InputActionType::Bool));
+    TRY_EXPECTED(test_group_handle, input_system.add_input_mapping_group());
+    TRY_EXPECTED(
+        test_mapping_handle,
+        input_system.add_input_mapping(test_group_handle, test_action_handle, KeyCode::K));
+    TRY_EXPECTED(
+        test_binding_handle,
+        input_system.add_input_binding(
+            test_action_handle,
+            InputActionPhase::Started,
+            [](const InputActionValue&)
+            {
+                [[maybe_unused]] int x = 5;
+                [[maybe_unused]] int y = x;
+            }));
 
     Log::success("created engine");
     return engine;
 }
 
-std::expected<void, Error> Engine::run()
+std::expected<void, Error>
+Engine::run()
 {
     MEMORY_TAG_SCOPE(MemoryTag::Engine);
 
@@ -70,7 +88,8 @@ Engine::Engine(EngineCreateInfo create_info_, std::unique_ptr<Platform> platform
 {
 }
 
-std::expected<void, Error> Engine::on_window_closed(WindowHandle window_handle_)
+std::expected<void, Error>
+Engine::on_window_closed(WindowHandle window_handle_)
 {
     if (window_handle_ == m_main_window)
     {

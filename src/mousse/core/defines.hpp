@@ -57,3 +57,22 @@ using usize = std::size_t;
 
 #define MOUSSE_CONCAT_INNER(left, right) left##right
 #define MOUSSE_CONCAT(left, right) MOUSSE_CONCAT_INNER(left, right)
+
+/// @brief Unwraps a std::expected into a new variable, otherwise returns its error.
+#define TRY_EXPECTED(variable, expression)                                                         \
+    auto variable##_result = (expression);                                                         \
+    if (!variable##_result)                                                                        \
+    {                                                                                              \
+        return std::unexpected(std::move(variable##_result).error());                              \
+    }                                                                                              \
+    [[maybe_unused]] auto variable = std::move(variable##_result).value()
+
+/// @brief Returns the error of a std::expected<void, Error>, otherwise continues.
+#define CHECK_EXPECTED(expression)                                                                 \
+    do                                                                                             \
+    {                                                                                              \
+        if (auto expected_result = (expression); !expected_result)                                 \
+        {                                                                                          \
+            return std::unexpected(std::move(expected_result).error());                            \
+        }                                                                                          \
+    } while (0)

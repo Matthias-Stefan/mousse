@@ -13,6 +13,7 @@
 
 #include "mousse/core/error.hpp"
 #include "mousse/engine/engine_create_info.hpp"
+#include "mousse/input/input_system.hpp"
 #include "mousse/platform/platform.hpp"
 
 
@@ -39,6 +40,13 @@ public:
         return m_is_running;
     }
 
+    /// @brief
+    /// @return
+    [[nodiscard]] InputSystem& get_input_system()
+    {
+        return m_input_system;
+    }
+
 private:
     /// @brief Initializes the engine state from the create info and the platform.
     explicit Engine(EngineCreateInfo create_info_, std::unique_ptr<Platform> platform_);
@@ -52,6 +60,9 @@ private:
 
     /// @brief Platform layer, owns all windows.
     [[maybe_unused]] std::unique_ptr<Platform> m_platform;
+
+    /// @brief
+    [[maybe_unused]] InputSystem m_input_system{};
 
     /// @brief Window whose close ends the main loop, invalid until @ref run creates it.
     [[maybe_unused]] WindowHandle m_main_window;
