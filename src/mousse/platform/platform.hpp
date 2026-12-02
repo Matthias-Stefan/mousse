@@ -10,10 +10,11 @@
 #include <expected>
 #include <memory>
 #include <unordered_map>
-#include <vector>
 
+#include "mousse/core/container/handle_pool.hpp"
 #include "mousse/core/error.hpp"
 #include "mousse/core/id/common_ids.hpp"
+#include "mousse/platform/input/platform_keyboard.hpp"
 #include "mousse/platform/platform_create_info.hpp"
 #include "mousse/platform/platform_window.hpp"
 
@@ -52,13 +53,11 @@ protected:
     explicit Platform(PlatformCreateInfo create_info_);
 
 protected:
+    /// @brief
     bool m_shutdown_request = false;
 
 private:
     [[maybe_unused]] PlatformCreateInfo m_create_info{};
-
-    /// @brief
-    bool m_shutdown_request = false;
 
     //~================================================================================
     // Window
@@ -103,21 +102,8 @@ protected:
     void destroy_all_windows();
 
 private:
-    /// @brief Owns a window and tells apart reuses of the same slot.
-    struct WindowSlot
-    {
-        /// @brief Window owned by the slot, @c nullptr if the slot is free.
-        std::unique_ptr<Window> window;
-
-        /// @brief Incremented each time the slot is freed, invalidates old handles.
-        u32 generation = 0;
-    };
-
-    /// @brief All window slots, indexed by the slot index of a @ref WindowHandle.
-    std::vector<WindowSlot> m_window_slots{};
-
-    /// @brief Indices of free slots, reused before @c m_window_slots grows.
-    std::vector<u32> m_free_window_slots{};
+    /// @brief Owns all windows, accessed through @ref WindowHandle.
+    HandlePool<std::unique_ptr<Window>, Window> m_windows{};
 
     /// @brief Callbacks invoked when a window requests to close.
     std::unordered_map<CallbackId, WindowClosedCallback> m_window_closed_callbacks{};
@@ -148,7 +134,7 @@ public:
         return m_keyboard;
     }
 
-private:
+protected:
     /// @brief
     PlatformKeyboard m_keyboard{};
 };

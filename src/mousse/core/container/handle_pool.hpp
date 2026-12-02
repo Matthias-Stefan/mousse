@@ -14,12 +14,15 @@
 #include "mousse/core/defines.hpp"
 #include "mousse/core/error.hpp"
 #include "mousse/core/handle.hpp"
+#include "mousse/log/log.hpp"
 #include "mousse/memory/memory_tag.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"
 
 
 /// @brief Slot storage that hands out generation-checked handles to values of type @c T.
-template <typename T>
+/// @tparam T is the type of the stored values.
+/// @tparam Tag is the type that distinguishes the handles of this pool, defaults to @c T.
+template <typename T, typename Tag = T>
 class HandlePool
 {
 public:
@@ -29,13 +32,30 @@ public:
     HandlePool(HandlePool&&) noexcept = default;
     HandlePool& operator=(HandlePool&&) noexcept = default;
 
-    /// @brief Moves a value into a free slot and returns a handle to it.
-    /// @param value_ is the @c T to store in the pool.
-    /// /// @param memory_tag_ is the @ref MemoryTag used to attribute the allocation.
-    /// @return The @ref Handle to the stored value, otherwise an @ref Error if the slot could not
-    /// be allocated.
-    std::expected<Handle<T>, Error>
+    /// @brief Moves a value into a free slot and returns its handle.
+    /// @param value_ is the @c T to store.
+    /// @param memory_tag_ is the @ref MemoryTag for the allocation.
+    /// @return The @ref Handle to the value, otherwise an @ref Error.
+    [[nodiscard]] std::expected<Handle<Tag>, Error>
     create_handle(T&& value_, MemoryTag memory_tag_ = MemoryTag::Container);
+
+    /// @brief Resolves a handle to its value.
+    /// @param handle_ is the @ref Handle to resolve.
+    /// @return The value, otherwise @c nullptr if the handle is invalid or stale.
+    [[nodiscard]] T* get(Handle<Tag> handle_);
+
+    /// @brief Resolves a handle to its value.
+    /// @param handle_ is the @ref Handle to resolve.
+    /// @return The value, otherwise @c nullptr if the handle is invalid or stale.
+    [[nodiscard]] const T* get(Handle<Tag> handle_) const;
+
+    /// @brief Destroys the value a handle refers to and invalidates the handle.
+    /// @param handle_ is the @ref Handle to destroy, reset to invalid on success.
+    /// @return @c true if destroyed, otherwise @c false if the handle is invalid or stale.
+    bool destroy_handle(Handle<Tag>& handle_);
+
+    /// @brief Destroys all values and invalidates all handles, keeping the slot capacity.
+    void clear();
 
 private:
     /// @brief Storage cell holding a value and its generation.
@@ -45,7 +65,7 @@ private:
         std::optional<T> value{};
 
         /// @brief Generation of the slot, incremented when the slot is freed.
-        u32 generation{};
+        u32 generation{1};
     };
 
 private:
@@ -56,23 +76,81 @@ private:
     std::vector<u32> m_free_indices{};
 };
 
-template <typename T>
-inline std::expected<Handle<T>, Error>
-HandlePool<T>::create_handle(T&& value_, MemoryTag memory_tag_)
+template <typename T, typename Tag>
+inline std::expected<Handle<Tag>, Error>
+HandlePool<T, Tag>::create_handle(T&& value_, MemoryTag memory_tag_)
 {
     MemoryTagScope memory_scope(memory_tag_);
 
+    u32 slot_index = 0;
     if (!m_free_indices.empty())
     {
-        u32 slot_index = m_free_indices.back();
+        slot_index = m_free_indices.back();
         m_free_indices.pop_back();
     }
     else
     {
-        m_slots.emplace_back(std::move(value_));
+        if (m_slots.size() >= U32_MAX)
+        {
+            Log::fatal("failed to create handle: handle pool reached its maximum slot count");
+            return std::unexpected(Error::ResourceExhausted);
+        }
+
+        m_slots.emplace_back();
+        slot_index = static_cast<u32>(m_slots.size() - 1);
     }
 
-    Handle<T> handle{};
+    m_slots[slot_index].value = std::move(value_);
+    Handle<Tag> handle{.index = slot_index, .generation = m_slots[slot_index].generation};
 
     return handle;
+}
+
+template <typename T, typename Tag>
+inline T* HandlePool<T, Tag>::get(Handle<Tag> handle_)
+{
+    if (handle_.index >= m_slots.size() || m_slots[handle_.index].generation != handle_.generation)
+    {
+        return nullptr;
+    }
+
+    std::optional<T>& slot_value = m_slots[handle_.index].value;
+    return slot_value.has_value() ? &*slot_value : nullptr;
+}
+
+template <typename T, typename Tag>
+inline const T* HandlePool<T, Tag>::get(Handle<Tag> handle_) const
+{
+    return const_cast<HandlePool*>(this)->get(handle_);
+}
+
+template <typename T, typename Tag>
+inline bool HandlePool<T, Tag>::destroy_handle(Handle<Tag>& handle_)
+{
+    if (handle_.index >= m_slots.size() || m_slots[handle_.index].generation != handle_.generation)
+    {
+        return false;
+    }
+
+    HandleSlot& slot = m_slots[handle_.index];
+    slot.value.reset();
+    slot.generation++;
+    m_free_indices.push_back(handle_.index);
+
+    handle_ = Handle<Tag>::invalid();
+    return true;
+}
+
+template <typename T, typename Tag>
+inline void HandlePool<T, Tag>::clear()
+{
+    m_free_indices.clear();
+    for (usize slot_count = m_slots.size(); slot_count > 0; --slot_count)
+    {
+        const usize slot_index = slot_count - 1;
+        HandleSlot& handle_slot = m_slots[slot_index];
+        handle_slot.value.reset();
+        handle_slot.generation++;
+        m_free_indices.push_back(static_cast<u32>(slot_index));
+    }
 }

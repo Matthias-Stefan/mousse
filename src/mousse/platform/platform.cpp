@@ -11,9 +11,11 @@
 #include <memory>
 #include <utility>
 
+#include "mousse/core/error.hpp"
 #include "mousse/core/handle.hpp"
 #include "mousse/log/log.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"
+#include "mousse/platform/platform_window.hpp"
 
 
 Platform::Platform(PlatformCreateInfo create_info_)
@@ -36,55 +38,30 @@ std::expected<WindowHandle, Error> Platform::create_window(const WindowCreateInf
     {
         return std::unexpected(std::move(make_window_result).error());
     }
+    std::unique_ptr<Window> window = std::move(make_window_result).value();
+    Window* window_ptr = window.get();
 
-    u32 slot_index = 0;
-    if (!m_free_window_slots.empty())
+    std::expected<WindowHandle, Error> create_handle_result =
+        m_windows.create_handle(std::move(window));
+    if (!create_handle_result)
     {
-        slot_index = m_free_window_slots.back();
-        m_free_window_slots.pop_back();
+        return std::unexpected(std::move(create_handle_result).error());
     }
-    else
-    {
-        slot_index = static_cast<u32>(m_window_slots.size());
-        m_window_slots.push_back(WindowSlot{.window = nullptr, .generation = 1});
-    }
+    WindowHandle window_handle = create_handle_result.value();
 
-    WindowSlot& slot = m_window_slots[slot_index];
-    slot.window = std::move(make_window_result).value();
-
-    const WindowHandle window_handle{.index = slot_index, .generation = slot.generation};
-    slot.window->set_handle(window_handle);
-    slot.window->set_close_callback([this](WindowHandle closed_handle_)
-                                    { return notify_window_closed(closed_handle_); });
+    window_ptr->set_handle(window_handle);
+    window_ptr->set_close_callback([this](WindowHandle closed_handle_)
+                                   { return notify_window_closed(closed_handle_); });
 
     return window_handle;
 }
 
 void Platform::destroy_window(WindowHandle& handle_)
 {
-    if (handle_ == INVALID_HANDLE)
+    if (!m_windows.destroy_handle(handle_))
     {
-        Log::warning("unable to destroy an invalid handle");
-        return;
+        Log::warning("unable to destroy a window: invalid or stale handle");
     }
-
-    if (handle_.index >= m_window_slots.size())
-    {
-        Log::warning("unable to destroy a window: handle out of range");
-        return;
-    }
-
-    WindowSlot& slot = m_window_slots[handle_.index];
-    if (slot.generation != handle_.generation || slot.window == nullptr)
-    {
-        Log::warning("unable to destroy a window: stale handle");
-        return;
-    }
-
-    slot.window.reset();
-    ++slot.generation;
-    m_free_window_slots.push_back(handle_.index);
-    handle_ = INVALID_HANDLE;
 }
 
 CallbackId Platform::register_window_closed_callback(WindowClosedCallback callback_)
@@ -132,6 +109,5 @@ std::expected<void, Error> Platform::notify_window_closed(WindowHandle window_ha
 
 void Platform::destroy_all_windows()
 {
-    m_window_slots.clear();
-    m_free_window_slots.clear();
+    m_windows.clear();
 }

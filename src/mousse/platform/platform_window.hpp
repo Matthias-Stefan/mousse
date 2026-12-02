@@ -1,5 +1,5 @@
 /// @copyright Copyright (c) 2026 Mousse. All Rights Reserved.
-/// @file platform_create_info.hpp
+/// @file platform_window.hpp
 /// @brief Platform independent window interface.
 /// @author Matthias Stefan
 /// @version 0.1
@@ -8,12 +8,13 @@
 #pragma once
 
 #include <expected>
-#include <string>
 #include <functional>
+#include <string>
 
 #include "mousse/core/defines.hpp"
-#include "mousse/core/handle.hpp"
 #include "mousse/core/error.hpp"
+#include "mousse/core/handle.hpp"
+
 
 class Window;
 
