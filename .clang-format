@@ -28,6 +28,8 @@ AllowShortLoopsOnASingleLine: false
 AllowShortBlocksOnASingleLine: Never
 AllowShortCaseLabelsOnASingleLine: false
 
+BreakTemplateDeclarations: Yes
+
 SortIncludes:
   Enabled: true
   IgnoreCase: false

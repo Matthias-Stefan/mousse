@@ -7,8 +7,6 @@
 
 #pragma once
 
-#include <array>
-
 #include "mousse/core/defines.hpp"
 
 

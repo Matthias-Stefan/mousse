@@ -13,7 +13,7 @@
 #include "mousse/log/log.hpp"
 #include "mousse/memory/memory_system.hpp"
 #include "mousse/memory/memory_tag.hpp"
-#include "mousse/platform/platform_keyboard.hpp"
+#include "mousse/platform/input/platform_keyboard.hpp"
 
 
 std::expected<Engine, Error> Engine::create(EngineCreateInfo create_info_)

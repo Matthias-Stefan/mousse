@@ -5,7 +5,7 @@
 /// @version 0.1
 /// @date 2026-11-30
 
-#include "mousse/platform/platform_keyboard.hpp"
+#include "mousse/platform/input/platform_keyboard.hpp"
 
 #include <cassert>
 

@@ -13,6 +13,8 @@
 enum class MemoryTag : u8
 {
     Untagged = 0,
+
+    Container,
     Platform,
 
     Count

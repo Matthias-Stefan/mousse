@@ -16,11 +16,8 @@
 #include "mousse/log/log.hpp"
 
 
-std::expected<std::unique_ptr<Window>, Error>
-WaylandWindow::create(
-    const WindowCreateInfo& create_info_,
-    wl_compositor* compositor_,
-    xdg_wm_base* wm_base_)
+std::expected<std::unique_ptr<Window>, Error> WaylandWindow::create(
+    const WindowCreateInfo& create_info_, wl_compositor* compositor_, xdg_wm_base* wm_base_)
 {
     auto window = std::unique_ptr<WaylandWindow>(new (std::nothrow) WaylandWindow(create_info_));
     if (!window)
@@ -135,9 +132,7 @@ std::expected<void, Error> WaylandWindow::register_listeners()
 }
 
 void WaylandWindow::on_xdg_surface_configure(
-    [[maybe_unused]] void* user_data_,
-    xdg_surface* xdg_surface_,
-    std::uint32_t serial_)
+    [[maybe_unused]] void* user_data_, xdg_surface* xdg_surface_, std::uint32_t serial_)
 {
     xdg_surface_ack_configure(xdg_surface_, serial_);
     Log::verbose("acknowledged xdg surface configure");
@@ -154,8 +149,7 @@ void WaylandWindow::on_toplevel_configure(
 }
 
 void WaylandWindow::on_toplevel_close(
-    [[maybe_unused]] void* user_data_,
-    [[maybe_unused]] xdg_toplevel* toplevel_)
+    [[maybe_unused]] void* user_data_, [[maybe_unused]] xdg_toplevel* toplevel_)
 {
     Log::verbose("toplevel close requested");
 }

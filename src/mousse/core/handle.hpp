@@ -10,7 +10,8 @@
 #include "mousse/core/defines.hpp"
 
 
-template <typename Tag> struct Handle
+template <typename Tag>
+struct Handle
 {
     static constexpr u32 INVALID_INDEX = U32_MAX;
 
@@ -31,7 +32,8 @@ template <typename Tag> struct Handle
 
 struct InvalidHandle
 {
-    template <typename Tag> [[nodiscard]] constexpr operator Handle<Tag>() const
+    template <typename Tag>
+    [[nodiscard]] constexpr operator Handle<Tag>() const
     {
         return {};
     }

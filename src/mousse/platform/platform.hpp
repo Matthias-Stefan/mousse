@@ -12,8 +12,8 @@
 #include <vector>
 
 #include "mousse/core/error.hpp"
+#include "mousse/platform/input/platform_keyboard.hpp"
 #include "mousse/platform/platform_create_info.hpp"
-#include "mousse/platform/platform_keyboard.hpp"
 #include "mousse/platform/platform_window.hpp"
 
 
@@ -44,9 +44,11 @@ public:
 protected:
     explicit Platform(PlatformCreateInfo create_info_);
 
+protected:
+    bool m_shutdown_request = false;
+
 private:
     [[maybe_unused]] PlatformCreateInfo m_create_info{};
-    bool m_shutdown_request = false;
 
     //~================================================================================
     // Window
@@ -107,6 +109,6 @@ public:
         return m_keyboard;
     }
 
-private:
+protected:
     PlatformKeyboard m_keyboard{};
 };

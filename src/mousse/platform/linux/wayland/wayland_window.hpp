@@ -39,10 +39,8 @@ private:
 
     [[nodiscard]] std::expected<void, Error> register_listeners();
 
-    static void on_xdg_surface_configure(
-        void* user_data_,
-        xdg_surface* xdg_surface_,
-        std::uint32_t serial_);
+    static void
+    on_xdg_surface_configure(void* user_data_, xdg_surface* xdg_surface_, std::uint32_t serial_);
 
     static void on_toplevel_configure(
         void* user_data_,
@@ -51,15 +49,13 @@ private:
         std::int32_t height_,
         wl_array* states_);
 
-    static void on_toplevel_close(
-        void* user_data_,
-        xdg_toplevel* toplevel_);
+    static void on_toplevel_close(void* user_data_, xdg_toplevel* toplevel_);
 
     static void on_toplevel_configure_bounds(
         void* user_data_, xdg_toplevel* toplevel_, std::int32_t width_, std::int32_t height_);
 
-    static void on_toplevel_wm_capabilities(
-        void* user_data_, xdg_toplevel* toplevel_, wl_array* capabilities_);
+    static void
+    on_toplevel_wm_capabilities(void* user_data_, xdg_toplevel* toplevel_, wl_array* capabilities_);
 
 private:
     wl_surface* m_surface = nullptr;

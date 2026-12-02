@@ -8,17 +8,18 @@
 #include "mousse/platform/linux/wayland/wayland_platform.hpp"
 
 #include <algorithm>
-#include <cstring>
 #include <cerrno>
-#include <poll.h>
+#include <cstring>
 #include <expected>
 #include <new>
+#include <poll.h>
 #include <wayland-client-protocol.h>
 #include <xdg-shell-client-protocol.h>
 
 #include "mousse/core/error.hpp"
 #include "mousse/log/log.hpp"
 #include "mousse/platform/linux/wayland/wayland_window.hpp"
+
 
 
 std::expected<std::unique_ptr<Platform>, Error>

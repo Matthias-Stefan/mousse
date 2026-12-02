@@ -7,7 +7,9 @@
 
 #pragma once
 
-#include "mousse/platform/platform_key_code.hpp"
+#include <array>
+
+#include "mousse/platform/input/platform_key_code.hpp"
 
 
 /// @brief Is the raw keyboard state of the current and the previous frame.
