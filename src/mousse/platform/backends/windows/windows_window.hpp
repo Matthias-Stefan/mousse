@@ -7,6 +7,9 @@
 
 #pragma once
 
+#include "mousse/core/platform_detect.hpp"
+#if defined(MOUSSE_PLATFORM_WINDOWS)
+
 #include <expected>
 #include <memory>
 #include <windows.h>
@@ -50,3 +53,5 @@ private:
     /// @brief Win32 window handle, @c nullptr until the native window is created.
     HWND m_window_handle = nullptr;
 };
+
+#endif // defined(MOUSSE_PLATFORM_WINDOWS)

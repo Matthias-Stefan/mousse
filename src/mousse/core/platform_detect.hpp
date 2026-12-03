@@ -8,6 +8,7 @@
 #pragma once
 
 
+// clang-format off
 #if defined(_WIN32)
     #define MOUSSE_PLATFORM_WINDOWS 1
 #elif defined(__linux__)
@@ -25,3 +26,4 @@
 #else
     #define MOUSSE_DEBUG_BREAK() ((void)0)
 #endif
+// clang-format on

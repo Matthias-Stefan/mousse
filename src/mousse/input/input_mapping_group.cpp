@@ -1,6 +1,6 @@
 /// @copyright Copyright (c) 2026 Mousse. All Rights Reserved.
 /// @file input_binding_group.cpp
-/// @brief
+/// @brief Group of key to action mappings that is enabled as a whole.
 /// @author Matthias Stefan
 /// @version 0.1
 /// @date 2026-12-02

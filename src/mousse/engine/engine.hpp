@@ -15,6 +15,7 @@
 #include "mousse/engine/engine_create_info.hpp"
 #include "mousse/input/input_system.hpp"
 #include "mousse/platform/platform.hpp"
+#include "mousse/memory/memory_system.hpp"
 
 
 /// @brief Owns the engine systems and runs the main loop.

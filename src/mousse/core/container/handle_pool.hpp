@@ -9,6 +9,7 @@
 
 #include <expected>
 #include <optional>
+#include <ranges>
 #include <vector>
 
 #include "mousse/core/defines.hpp"
@@ -56,6 +57,16 @@ public:
 
     /// @brief Destroys all values and invalidates all handles, keeping the slot capacity.
     void clear();
+
+    /// @brief Gets a view over the used values.
+    /// @return The view, empty if the pool holds no value.
+    /// @warning Creating a value while iterating invalidates the view.
+    [[nodiscard]] MOUSSE_INLINE_HINT auto values(this auto&& self)
+    {
+        return self.m_slots |
+               std::views::filter([](const auto& slot) { return slot.value.has_value(); }) |
+               std::views::transform([](auto& slot) -> auto& { return *slot.value; });
+    }
 
 private:
     /// @brief Storage cell holding a value and its generation.

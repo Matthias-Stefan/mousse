@@ -13,7 +13,7 @@ AccessModifierOffset: -4
 NamespaceIndentation: None
 FixNamespaceComments: true
 PointerAlignment: Left
-IndentPPDirectives: BeforeHash
+IndentPPDirectives: None
 
 AlignAfterOpenBracket: AlwaysBreak
 BinPackArguments: false

@@ -13,11 +13,64 @@
 
 #include "mousse/core/handle.hpp"
 #include "mousse/input/input_action.hpp"
+#include "mousse/input/input_action_value.hpp"
 #include "mousse/input/input_binding.hpp"
+#include "mousse/input/input_mapping.hpp"
 #include "mousse/input/input_mapping_group.hpp"
 #include "mousse/input/input_types.hpp"
 #include "mousse/memory/memory_tag.hpp"
 
+
+std::expected<void, Error>
+InputSystem::update(const PlatformKeyboard& keyboard_)
+{
+    for (InputAction& action : m_actions.values())
+    {
+        action.begin_frame();
+    }
+
+    for (InputMappingGroup& mapping_group : m_mapping_groups.values())
+    {
+        if (!mapping_group.enabled())
+        {
+            continue;
+        }
+
+        for (const InputMapping& mapping : mapping_group.input_mappings())
+        {
+            if (!keyboard_.is_held(mapping.key_code()))
+            {
+                continue;
+            }
+
+            InputAction* action = m_actions.get(mapping.get_action_handle());
+            if (action == nullptr)
+            {
+                continue;
+            }
+
+            action->activate();
+        }
+    }
+
+    for (const InputBinding& binding : m_input_bindings.values())
+    {
+        InputAction* action = m_actions.get(binding.get_action_handle());
+        if (action == nullptr)
+        {
+            continue;
+        }
+
+        if (!action->is_in_phase(binding.get_phase()))
+        {
+            continue;
+        }
+
+        binding.invoke(InputActionValue(action->is_triggered()));
+    }
+
+    return {};
+}
 
 std::expected<InputActionHandle, Error>
 InputSystem::add_input_action(InputActionType action_type_)
@@ -46,6 +99,20 @@ InputSystem::remove_input_mapping_group(InputMappingGroupHandle& group_handle_)
         return std::unexpected(Error::InvalidArgument);
     }
 
+    return {};
+}
+
+std::expected<void, Error>
+InputSystem::set_input_mapping_group_enabled(InputMappingGroupHandle group_handle_, bool enabled_)
+{
+    InputMappingGroup* mapping_group = m_mapping_groups.get(group_handle_);
+    if (mapping_group == nullptr)
+    {
+        Log::error_fn("unknown mapping group handle");
+        return std::unexpected(Error::InvalidArgument);
+    }
+
+    mapping_group->set_enabled(enabled_);
     return {};
 }
 

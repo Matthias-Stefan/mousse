@@ -11,14 +11,20 @@
 
 #include "mousse/core/defines.hpp"
 #include "mousse/core/error.hpp"
-#include "mousse/input/input_handle.hpp"
 #include "mousse/input/input_system.hpp"
 #include "mousse/input/input_types.hpp"
 #include "mousse/log/log.hpp"
-#include "mousse/memory/memory_system.hpp"
 #include "mousse/memory/memory_tag.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"
 
+
+static void
+on_test_action(const InputActionValue&)
+{
+    [[maybe_unused]] int x = 5;
+    [[maybe_unused]] int y = x;
+    Log::success("invoked!!!");
+}
 
 std::expected<Engine, Error>
 Engine::create(EngineCreateInfo create_info_)
@@ -35,13 +41,7 @@ Engine::create(EngineCreateInfo create_info_)
     TRY_EXPECTED(
         test_binding_handle,
         input_system.add_input_binding(
-            test_action_handle,
-            InputActionPhase::Started,
-            [](const InputActionValue&)
-            {
-                [[maybe_unused]] int x = 5;
-                [[maybe_unused]] int y = x;
-            }));
+            test_action_handle, InputActionPhase::Started, on_test_action));
 
     Log::success("created engine");
     return engine;
@@ -66,10 +66,8 @@ Engine::run()
     m_is_running = true;
     while (m_is_running)
     {
-        if (auto result = m_platform->milk_messages(); !result)
-        {
-            return std::unexpected(std::move(result).error());
-        }
+        CHECK_EXPECTED(m_platform->milk_messages());
+        CHECK_EXPECTED(m_input_system.update(m_platform->get_keyboard()));
 
         // update subsystems
     }

@@ -13,7 +13,7 @@
 
 #include "mousse/core/defines.hpp"
 #include "mousse/log/log_severity.hpp"
-#include "mousse/platform/platform_detect.hpp"
+#include "mousse/core/platform_detect.hpp"
 
 #if defined(MOUSSE_PLATFORM_WINDOWS)
     #include <windows.h>

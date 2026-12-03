@@ -8,7 +8,7 @@
 #pragma once
 
 #include "mousse/memory/memory_tag.hpp"
-#include "mousse/platform/platform_detect.hpp"
+#include "mousse/core/platform_detect.hpp"
 
 
 #if defined(MOUSSE_DEBUG)

@@ -16,8 +16,13 @@
 class PlatformKeyboard
 {
 public:
+    virtual ~PlatformKeyboard() = default;
+
     /// @brief Copies the current keyboard state to the previous one.
     void update();
+
+    /// @brief Releases all keys.
+    void reset();
 
     /// @brief Sets the state of a key for the current frame.
     /// @param key_code_ is the @ref KeyCode of the key.

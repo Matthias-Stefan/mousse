@@ -1,6 +1,6 @@
 /// @copyright Copyright (c) 2026 Mousse. All Rights Reserved.
 /// @file defines.hpp
-/// @brief
+/// @brief Fixed-width type aliases, limits and common macros.
 /// @author Matthias Stefan
 /// @version 0.1
 /// @date 2026-11-29
@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <limits>
 
+#include "mousse/core/platform_detect.hpp"
 
 using u8 = std::uint8_t;
 inline constexpr u8 U8_MIN = std::numeric_limits<u8>::min();
@@ -56,9 +57,15 @@ using b8 = bool;
 using usize = std::size_t;
 
 #define MOUSSE_CONCAT_INNER(left, right) left##right
+
+/// @brief Pastes two tokens together, after expanding macro arguments.
+/// @param left is the first token.
+/// @param right is the second token.
 #define MOUSSE_CONCAT(left, right) MOUSSE_CONCAT_INNER(left, right)
 
-/// @brief Unwraps a std::expected into a new variable, otherwise returns its error.
+/// @brief Unwraps a @c std::expected into a new variable, otherwise returns its error.
+/// @param variable is the name of the new variable that holds the value.
+/// @param expression is the @c std::expected to unwrap.
 #define TRY_EXPECTED(variable, expression)                                                         \
     auto variable##_result = (expression);                                                         \
     if (!variable##_result)                                                                        \
@@ -67,7 +74,9 @@ using usize = std::size_t;
     }                                                                                              \
     [[maybe_unused]] auto variable = std::move(variable##_result).value()
 
-/// @brief Returns the error of a std::expected<void, Error>, otherwise continues.
+
+/// @brief Returns the error of a @c std::expected<void, Error>, otherwise continues.
+/// @param expression is the @c std::expected to check.
 #define CHECK_EXPECTED(expression)                                                                 \
     do                                                                                             \
     {                                                                                              \
@@ -76,3 +85,14 @@ using usize = std::size_t;
             return std::unexpected(std::move(expected_result).error());                            \
         }                                                                                          \
     } while (0)
+
+#if defined(MOUSSE_DEBUG)
+/// @brief Forces a function to be inlined, only a plain @c inline in debug builds.
+#define MOUSSE_INLINE_HINT inline
+#elif defined(_MSC_VER) && !defined(__clang__)
+/// @brief Forces a function to be inlined, only a plain @c inline in debug builds.
+#define MOUSSE_INLINE_HINT __forceinline
+#else
+/// @brief Forces a function to be inlined, only a plain @c inline in debug builds.
+#define MOUSSE_INLINE_HINT inline __attribute__((always_inline))
+#endif

@@ -122,17 +122,17 @@ public:
     /// @return The mutable @ref PlatformKeyboard of this platform.
     [[nodiscard]] PlatformKeyboard& get_keyboard()
     {
-        return m_keyboard;
+        return *m_keyboard;
     }
 
     /// @brief Returns the immutable keyboard state.
     /// @return The immutable @ref PlatformKeyboard of this platform.
     [[nodiscard]] const PlatformKeyboard& get_keyboard() const
     {
-        return m_keyboard;
+        return *m_keyboard;
     }
 
 protected:
-    /// @brief
-    PlatformKeyboard m_keyboard{};
+    /// @brief Keyboard input of the platform.
+    std::unique_ptr<PlatformKeyboard> m_keyboard;
 };

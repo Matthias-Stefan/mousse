@@ -7,6 +7,9 @@
 
 #pragma once
 
+#include "mousse/core/platform_detect.hpp"
+#if defined(MOUSSE_PLATFORM_WINDOWS)
+
 #include <windows.h>
 
 #include "mousse/platform/platform.hpp"
@@ -44,3 +47,5 @@ private:
     /// @brief @c true after the window class was registered, so the destructor unregisters it.
     bool m_window_class_registered = false;
 };
+
+#endif // defined(MOUSSE_PLATFORM_WINDOWS)

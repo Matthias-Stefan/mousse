@@ -17,6 +17,7 @@
 #include "mousse/input/input_handle.hpp"
 #include "mousse/input/input_mapping_group.hpp"
 #include "mousse/platform/input/platform_key_code.hpp"
+#include "mousse/platform/input/platform_keyboard.hpp"
 
 
 /// @brief Owns input actions, mapping groups and bindings.
@@ -30,11 +31,22 @@ public:
     InputSystem(InputSystem&&) noexcept = default;
     InputSystem& operator=(InputSystem&&) noexcept = default;
 
+    /// @brief Evaluates all active mappings and fires the matching bindings.
+    /// @param keyboard_ is the @ref PlatformKeyboard to read the key states from.
+    /// @return Nothing, otherwise an @ref Error.
+    [[nodiscard]] std::expected<void, Error> update(const PlatformKeyboard& keyboard_);
+
+    //~================================================================================
+    // Input Action
+
     /// @brief Adds an input action.
     /// @param action_type_ is the @ref InputActionType of the action.
     /// @return The @ref InputActionHandle, otherwise an @ref Error.
     [[nodiscard]] std::expected<InputActionHandle, Error>
     add_input_action(InputActionType action_type_);
+
+    //~================================================================================
+    // Input Mapping Group
 
     /// @brief Adds an empty mapping group.
     /// @return The @ref InputMappingGroupHandle, otherwise an @ref Error.
@@ -45,6 +57,16 @@ public:
     /// @return Nothing, otherwise an @ref Error.
     [[nodiscard]] std::expected<void, Error>
     remove_input_mapping_group(InputMappingGroupHandle& group_handle_);
+
+    /// @brief Enables or disables a mapping group.
+    /// @param group_handle_ is the @ref InputMappingGroupHandle of the group.
+    /// @param enabled_ is whether the mappings of the group are evaluated.
+    /// @return Nothing, otherwise an @ref Error.
+    [[nodiscard]] std::expected<void, Error>
+    set_input_mapping_group_enabled(InputMappingGroupHandle group_handle_, bool enabled_);
+
+    //~================================================================================
+    // Input Mapping
 
     /// @brief Maps a key to an action within a group.
     /// @param group_handle_ is the @ref InputMappingGroupHandle to add the mapping to.
@@ -60,6 +82,9 @@ public:
     /// @return Nothing, otherwise an @ref Error.
     [[nodiscard]] std::expected<void, Error> remove_input_mapping(
         InputMappingGroupHandle group_handle_, InputMappingHandle& mapping_handle_);
+
+    //~================================================================================
+    // Input Binding
 
     /// @brief Binds a callback to an action and phase.
     /// @param action_handle_ is the @ref InputActionHandle to listen to.

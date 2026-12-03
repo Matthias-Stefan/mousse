@@ -24,7 +24,8 @@ Platform::Platform(PlatformCreateInfo create_info_)
 {
 }
 
-std::expected<WindowHandle, Error> Platform::create_window(const WindowCreateInfo& create_info_)
+std::expected<WindowHandle, Error>
+Platform::create_window(const WindowCreateInfo& create_info_)
 {
     MEMORY_TAG_SCOPE(MemoryTag::Platform);
 
@@ -56,7 +57,8 @@ std::expected<WindowHandle, Error> Platform::create_window(const WindowCreateInf
     return window_handle;
 }
 
-void Platform::destroy_window(WindowHandle& handle_)
+void
+Platform::destroy_window(WindowHandle& handle_)
 {
     if (!m_windows.destroy_handle(handle_))
     {
@@ -64,7 +66,8 @@ void Platform::destroy_window(WindowHandle& handle_)
     }
 }
 
-CallbackId Platform::register_window_closed_callback(WindowClosedCallback callback_)
+CallbackId
+Platform::register_window_closed_callback(WindowClosedCallback callback_)
 {
     MEMORY_TAG_SCOPE(MemoryTag::Platform);
 
@@ -79,7 +82,8 @@ CallbackId Platform::register_window_closed_callback(WindowClosedCallback callba
     return callback_id;
 }
 
-void Platform::deregister_window_closed_callback(CallbackId callback_id_)
+void
+Platform::deregister_window_closed_callback(CallbackId callback_id_)
 {
     if (!callback_id_.is_valid())
     {
@@ -93,7 +97,8 @@ void Platform::deregister_window_closed_callback(CallbackId callback_id_)
     }
 }
 
-std::expected<void, Error> Platform::notify_window_closed(WindowHandle window_handle_)
+std::expected<void, Error>
+Platform::notify_window_closed(WindowHandle window_handle_)
 {
     request_shutdown();
 
@@ -108,13 +113,15 @@ std::expected<void, Error> Platform::notify_window_closed(WindowHandle window_ha
     return {};
 }
 
-void Platform::destroy_all_windows()
+void
+Platform::destroy_all_windows()
 {
     m_windows.clear();
 }
 
-std::expected<void, Error> Platform::milk_messages()
+std::expected<void, Error>
+Platform::milk_messages()
 {
-    m_keyboard.update();
+    m_keyboard->update();
     return pump_messages();
 }

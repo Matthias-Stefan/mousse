@@ -5,6 +5,8 @@
 /// @version 0.1
 /// @date 2026-11-30
 
+#if defined(MOUSSE_PLATFORM_WINDOWS)
+
 #include "mousse/platform/backends/windows/windows_platform.hpp"
 
 #include <memory>
@@ -17,7 +19,6 @@
 #include "mousse/platform/platform.hpp"
 #include "mousse/platform/platform_create_info.hpp"
 #include "mousse/platform/window/platform_window.hpp"
-
 
 
 /// @brief Name of the registered Win32 window class.
@@ -36,12 +37,14 @@ void win32_process_keyboard(PlatformKeyboard& keyboard_, UINT message_, LPARAM l
 [[nodiscard]] KeyCode win32_translate_scancode(u32 scancode_, bool is_extended_);
 
 
-std::expected<std::unique_ptr<Platform>, Error> Platform::create(PlatformCreateInfo create_info_)
+std::expected<std::unique_ptr<Platform>, Error>
+Platform::create(PlatformCreateInfo create_info_)
 {
     return WindowsPlatform::create(std::move(create_info_));
 }
 
-std::expected<void, Error> WindowsPlatform::pump_messages()
+std::expected<void, Error>
+WindowsPlatform::pump_messages()
 {
     MSG message{};
     while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE))
@@ -110,7 +113,8 @@ WindowsPlatform::WindowsPlatform(PlatformCreateInfo create_info_)
 {
 }
 
-std::expected<void, Error> WindowsPlatform::register_window_class()
+std::expected<void, Error>
+WindowsPlatform::register_window_class()
 {
     WNDCLASSEXW window_class{};
     window_class.cbSize = sizeof(WNDCLASSEXW);
@@ -130,7 +134,8 @@ std::expected<void, Error> WindowsPlatform::register_window_class()
     return {};
 }
 
-void win32_process_keyboard(PlatformKeyboard& keyboard_, UINT message_, LPARAM lparam_)
+void
+win32_process_keyboard(PlatformKeyboard& keyboard_, UINT message_, LPARAM lparam_)
 {
     const u32 flags = static_cast<u32>(lparam_);
 
@@ -153,7 +158,8 @@ void win32_process_keyboard(PlatformKeyboard& keyboard_, UINT message_, LPARAM l
     keyboard_.set_key(key_code, is_down);
 }
 
-KeyCode win32_translate_scancode(u32 scancode_, bool is_extended_)
+KeyCode
+win32_translate_scancode(u32 scancode_, bool is_extended_)
 {
     const u32 index = scancode_ | (is_extended_ ? 0x100u : 0u);
 
@@ -265,7 +271,6 @@ KeyCode win32_translate_scancode(u32 scancode_, bool is_extended_)
         case 0x052: return KeyCode::Numpad0;
         case 0x053: return KeyCode::NumpadDecimal;
 
-        // Extended keys (0xE0 prefix)
         case 0x11C: return KeyCode::NumpadEnter;
         case 0x11D: return KeyCode::RightControl;
         case 0x135: return KeyCode::NumpadDivide;
@@ -290,3 +295,5 @@ KeyCode win32_translate_scancode(u32 scancode_, bool is_extended_)
     }
     // clang-format on
 }
+
+#endif // defined(MOUSSE_PLATFORM_WINDOWS)

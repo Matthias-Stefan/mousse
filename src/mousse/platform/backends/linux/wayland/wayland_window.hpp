@@ -7,13 +7,16 @@
 
 #pragma once
 
+#include "mousse/core/platform_detect.hpp"
+#if defined(MOUSSE_PLATFORM_LINUX)
+
 #include <expected>
 #include <libdecor.h>
 #include <memory>
 #include <wayland-client-protocol.h>
 
 #include "mousse/core/error.hpp"
-#include "mousse/platform/platform_window.hpp"
+#include "mousse/platform/window/platform_window.hpp"
 
 
 /// @brief Window backed by a Wayland surface decorated through libdecor.
@@ -79,3 +82,5 @@ private:
     /// @brief @c true after the first configure.
     b8 m_configured = false;
 };
+
+#endif // defined(MOUSSE_PLATFORM_LINUX)

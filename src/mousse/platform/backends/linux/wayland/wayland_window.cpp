@@ -5,7 +5,8 @@
 /// @version 0.1
 /// @date 2026-11-29
 
-#include "mousse/platform/backends/linux/wayland/wayland_window.hpp"
+#include "mousse/core/platform_detect.hpp"
+#if defined(MOUSSE_PLATFORM_LINUX)
 
 #include <algorithm>
 #include <cstddef>
@@ -17,7 +18,8 @@
 #include <wayland-client-protocol.h>
 
 #include "mousse/log/log.hpp"
-#include "mousse/platform/platform_window.hpp"
+#include "mousse/platform/backends/linux/wayland/wayland_window.hpp"
+#include "mousse/platform/window/platform_window.hpp"
 
 
 libdecor_frame_interface WaylandWindow::s_frame_interface = []
@@ -29,7 +31,8 @@ libdecor_frame_interface WaylandWindow::s_frame_interface = []
     return frame_interface;
 }();
 
-std::expected<std::unique_ptr<Window>, Error> WaylandWindow::create(
+std::expected<std::unique_ptr<Window>, Error>
+WaylandWindow::create(
     const WindowCreateInfo& create_info_,
     wl_compositor* compositor_,
     libdecor* libdecor_context_,
@@ -84,7 +87,8 @@ WaylandWindow::WaylandWindow(const WindowCreateInfo& create_info_)
 {
 }
 
-std::expected<void, Error> WaylandWindow::create_surface(wl_compositor* compositor_)
+std::expected<void, Error>
+WaylandWindow::create_surface(wl_compositor* compositor_)
 {
     m_surface = wl_compositor_create_surface(compositor_);
     if (m_surface == nullptr)
@@ -115,7 +119,8 @@ WaylandWindow::create_frame(libdecor* libdecor_context_, const WindowCreateInfo&
     return {};
 }
 
-std::expected<void, Error> WaylandWindow::attach_placeholder_buffer()
+std::expected<void, Error>
+WaylandWindow::attach_placeholder_buffer()
 {
     const s32 stride = m_width * 4;
     const auto size = static_cast<std::size_t>(stride) * static_cast<std::size_t>(m_height);
@@ -155,7 +160,8 @@ std::expected<void, Error> WaylandWindow::attach_placeholder_buffer()
     return {};
 }
 
-void WaylandWindow::on_frame_configure(
+void
+WaylandWindow::on_frame_configure(
     libdecor_frame* frame_, libdecor_configuration* configuration_, void* user_data_)
 {
     auto* self = static_cast<WaylandWindow*>(user_data_);
@@ -180,14 +186,18 @@ void WaylandWindow::on_frame_configure(
     }
 }
 
-void WaylandWindow::on_frame_close([[maybe_unused]] libdecor_frame* frame_, void* user_data_)
+void
+WaylandWindow::on_frame_close([[maybe_unused]] libdecor_frame* frame_, void* user_data_)
 {
     auto* self = static_cast<WaylandWindow*>(user_data_);
     self->request_close();
 }
 
-void WaylandWindow::on_frame_commit([[maybe_unused]] libdecor_frame* frame_, void* user_data_)
+void
+WaylandWindow::on_frame_commit([[maybe_unused]] libdecor_frame* frame_, void* user_data_)
 {
     auto* self = static_cast<WaylandWindow*>(user_data_);
     wl_surface_commit(self->m_surface);
 }
+
+#endif // defined(MOUSSE_PLATFORM_LINUX)

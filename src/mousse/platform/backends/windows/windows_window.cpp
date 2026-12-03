@@ -5,13 +5,16 @@
 /// @version 0.1
 /// @date 2026-11-30
 
+#if defined(MOUSSE_PLATFORM_WINDOWS)
+
 #include "mousse/platform/backends/windows/windows_window.hpp"
 
 #include "mousse/log/log.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"
 
 
-std::expected<std::unique_ptr<Window>, Error> WindowsWindow::create(
+std::expected<std::unique_ptr<Window>, Error>
+WindowsWindow::create(
     const WindowCreateInfo& create_info_, HINSTANCE instance_, LPCWSTR class_name_)
 {
     MEMORY_TAG_SCOPE(MemoryTag::Platform);
@@ -49,7 +52,8 @@ WindowsWindow::WindowsWindow(const WindowCreateInfo& create_info_)
 {
 }
 
-std::expected<void, Error> WindowsWindow::create_native_window(
+std::expected<void, Error>
+WindowsWindow::create_native_window(
     const WindowCreateInfo& create_info_, HINSTANCE instance_, LPCWSTR class_name_)
 {
     RECT window_rect{
@@ -111,3 +115,5 @@ WindowsWindow::window_procedure(HWND window_handle_, UINT message_, WPARAM wpara
             return DefWindowProcW(window_handle_, message_, wparam_, lparam_);
     }
 }
+
+#endif // defined(MOUSSE_PLATFORM_WINDOWS)

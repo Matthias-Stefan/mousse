@@ -1,16 +1,20 @@
 /// @copyright Copyright (c) 2026 Mousse. All Rights Reserved.
 /// @file platform_key_code.hpp
-/// @brief
+/// @brief Physical key codes and their names.
 /// @author Matthias Stefan
 /// @version 0.1
 /// @date 2026-11-30
 
 #pragma once
 
+#include <string_view>
+
 #include "mousse/core/defines.hpp"
 
 
 // clang-format off
+
+/// @brief Physical keyboard key, independent of the keyboard layout.
 enum class KeyCode : u16
 {
     Unknown = 0,
@@ -55,4 +59,10 @@ enum class KeyCode : u16
 
     Count
 };
+
+/// @brief Gets the name of a physical key.
+/// @param key_code_ is the @ref KeyCode to name.
+/// @return The name of the key, otherwise @c "Unknown".
+[[nodiscard]] std::string_view get_physical_key_name(KeyCode key_code_);
+
 // clang-format on

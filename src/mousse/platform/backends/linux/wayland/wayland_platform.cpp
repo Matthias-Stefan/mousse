@@ -5,8 +5,8 @@
 /// @version 0.1
 /// @date 2026-11-27
 
-#include "mousse/platform/backends/linux/wayland/wayland_platform.hpp"
-
+#include "mousse/core/platform_detect.hpp"
+#if defined(MOUSSE_PLATFORM_LINUX)
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
@@ -19,6 +19,8 @@
 #include "mousse/core/error.hpp"
 #include "mousse/memory/memory_tag.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"
+#include "mousse/platform/backends/linux/wayland/wayland_platform.hpp"
+#include "mousse/platform/backends/linux/wayland/wayland_window.hpp"
 
 
 libdecor_interface WaylandPlatform::s_libdecor_interface = []
@@ -40,6 +42,10 @@ WaylandPlatform::create(PlatformCreateInfo create_info_)
         Log::fatal("failed to allocate memory for the platform layer");
         return std::unexpected(Error::OutOfMemory);
     }
+
+    TRY_EXPECTED(keyboard, WaylandKeyboard::create());
+    platform->m_wayland_keyboard = keyboard.get();
+    platform->m_keyboard = std::move(keyboard);
 
     if (auto result = platform->connect_to_compositor(); !result)
     {
@@ -78,6 +84,11 @@ WaylandPlatform::create(PlatformCreateInfo create_info_)
 
 WaylandPlatform::~WaylandPlatform()
 {
+    if (m_wayland_keyboard != nullptr)
+    {
+        m_wayland_keyboard->release();
+    }
+
     destroy_all_windows();
 
     if (m_libdecor != nullptr)
@@ -292,6 +303,13 @@ WaylandPlatform::on_global_added(
     {
         platform->m_seat = static_cast<wl_seat*>(
             wl_registry_bind(registry_, name_, &wl_seat_interface, std::min(version_, 10u)));
+
+        platform->m_seat_listener = {
+            .capabilities = &WaylandPlatform::on_seat_capabilities,
+            .name = &WaylandPlatform::on_seat_name,
+        };
+
+        wl_seat_add_listener(platform->m_seat, &platform->m_seat_listener, platform);
     }
     else if (std::strcmp(interface_name_, xdg_wm_base_interface.name) == 0)
     {
@@ -327,3 +345,31 @@ WaylandPlatform::on_libdecor_error(
 {
     Log::fatal(message_);
 }
+
+void
+WaylandPlatform::on_seat_capabilities(void* user_data_, wl_seat* seat_, std::uint32_t capabilities_)
+{
+    auto* platform = static_cast<WaylandPlatform*>(user_data_);
+    const bool has_keyboard = (capabilities_ & WL_SEAT_CAPABILITY_KEYBOARD) != 0;
+
+    if (has_keyboard)
+    {
+        // Errors are logged in acquire(), the platform runs on without a keyboard.
+        auto _ = platform->m_wayland_keyboard->acquire(seat_);
+    }
+    else
+    {
+        platform->m_wayland_keyboard->release();
+    }
+}
+
+void
+WaylandPlatform::on_seat_name(
+    [[maybe_unused]] void* user_data_,
+    [[maybe_unused]] wl_seat* seat_,
+    [[maybe_unused]] const char* name_)
+{
+    // intentionally empty
+}
+
+#endif // defined(MOUSSE_PLATFORM_LINUX)

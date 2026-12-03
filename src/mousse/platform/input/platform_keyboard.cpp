@@ -12,12 +12,20 @@
 #include "mousse/log/log.hpp"
 
 
-void PlatformKeyboard::update()
+void
+PlatformKeyboard::update()
 {
     m_previous_state = m_current_state;
 }
 
-void PlatformKeyboard::set_key(KeyCode key_code_, bool is_down_)
+void
+PlatformKeyboard::reset()
+{
+    m_current_state.fill(false);
+}
+
+void
+PlatformKeyboard::set_key(KeyCode key_code_, bool is_down_)
 {
     if (!is_valid_key_code(key_code_))
     {
@@ -27,7 +35,8 @@ void PlatformKeyboard::set_key(KeyCode key_code_, bool is_down_)
     m_current_state[static_cast<usize>(key_code_)] = is_down_;
 }
 
-bool PlatformKeyboard::is_pressed(KeyCode key_code_) const
+bool
+PlatformKeyboard::is_pressed(KeyCode key_code_) const
 {
     if (!PlatformKeyboard::is_valid_key_code(key_code_))
         return false;
@@ -37,7 +46,8 @@ bool PlatformKeyboard::is_pressed(KeyCode key_code_) const
 }
 
 
-bool PlatformKeyboard::is_held(KeyCode key_code_) const
+bool
+PlatformKeyboard::is_held(KeyCode key_code_) const
 {
     if (!PlatformKeyboard::is_valid_key_code(key_code_))
         return false;
@@ -47,7 +57,8 @@ bool PlatformKeyboard::is_held(KeyCode key_code_) const
 }
 
 
-bool PlatformKeyboard::is_released(KeyCode key_code_) const
+bool
+PlatformKeyboard::is_released(KeyCode key_code_) const
 {
     if (!PlatformKeyboard::is_valid_key_code(key_code_))
         return false;
@@ -56,7 +67,8 @@ bool PlatformKeyboard::is_released(KeyCode key_code_) const
     return !m_current_state[index] && m_previous_state[index];
 }
 
-bool PlatformKeyboard::is_valid_key_code(KeyCode key_code_)
+bool
+PlatformKeyboard::is_valid_key_code(KeyCode key_code_)
 {
     if (key_code_ == KeyCode::Unknown || key_code_ >= KeyCode::Count)
     {

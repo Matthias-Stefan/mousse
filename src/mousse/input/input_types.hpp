@@ -30,6 +30,8 @@ enum class InputActionPhase : u8
 {
     /// @brief The action became active.
     Started,
+    /// @brief The action is active, fires every frame.
+    Triggered,
     /// @brief The action became inactive.
     Completed,
 

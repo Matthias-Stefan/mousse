@@ -7,6 +7,15 @@
 
 #include "mousse/input/input_action_value.hpp"
 
+InputActionValue::InputActionValue(bool value_)
+    : m_value(std::in_place_type<b8>, value_)
+{
+}
+
+InputActionValue::InputActionValue(f32 value_)
+    : m_value(std::in_place_type<f32>, value_)
+{
+}
 
 b8
 InputActionValue::as_bool() const
