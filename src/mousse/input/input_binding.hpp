@@ -15,6 +15,9 @@
 #include "mousse/input/input_types.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Connects an input action and phase to a callback.
 class InputBinding
 {
@@ -67,3 +70,5 @@ private:
     /// @brief Callback to invoke, empty if none is set.
     std::function<void(const InputActionValue&)> m_on_action = nullptr;
 };
+
+} // namespace mousse

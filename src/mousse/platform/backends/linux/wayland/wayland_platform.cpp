@@ -7,6 +7,7 @@
 
 #include "mousse/core/platform_detect.hpp"
 #if defined(MOUSSE_PLATFORM_LINUX)
+
 #include <algorithm>
 #include <cerrno>
 #include <cstring>
@@ -22,6 +23,9 @@
 #include "mousse/platform/backends/linux/wayland/wayland_platform.hpp"
 #include "mousse/platform/backends/linux/wayland/wayland_window.hpp"
 
+
+namespace mousse
+{
 
 libdecor_interface WaylandPlatform::s_libdecor_interface = []
 {
@@ -371,5 +375,7 @@ WaylandPlatform::on_seat_name(
 {
     // intentionally empty
 }
+
+} // namespace mousse
 
 #endif // defined(MOUSSE_PLATFORM_LINUX)

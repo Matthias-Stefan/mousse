@@ -8,6 +8,11 @@
 #pragma once
 
 
+namespace mousse
+{
+
 struct PlatformCreateInfo
 {
 };
+
+} // namespace mousse

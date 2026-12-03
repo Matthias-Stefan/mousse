@@ -10,9 +10,14 @@
 #include "mousse/platform/window/platform_window.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Describes the engine to create.
 struct EngineCreateInfo
 {
     /// @brief Describes the main window.
     WindowCreateInfo main_window;
 };
+
+} // namespace mousse

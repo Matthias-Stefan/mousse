@@ -15,6 +15,9 @@
 #include "mousse/platform/platform.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Platform layer backed by the Win32 API.
 class WindowsPlatform final : public Platform
 {
@@ -47,5 +50,7 @@ private:
     /// @brief @c true after the window class was registered, so the destructor unregisters it.
     bool m_window_class_registered = false;
 };
+
+} // namespace mousse
 
 #endif // defined(MOUSSE_PLATFORM_WINDOWS)

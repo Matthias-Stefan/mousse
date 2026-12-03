@@ -9,6 +9,7 @@
 
 #include "mousse/core/platform_detect.hpp"
 #if defined(MOUSSE_PLATFORM_LINUX)
+
 #include <cstdint>
 #include <expected>
 #include <memory>
@@ -17,6 +18,9 @@
 #include "mousse/core/error.hpp"
 #include "mousse/platform/input/platform_keyboard.hpp"
 
+
+namespace mousse
+{
 
 /// @brief Keyboard state fed by the @c wl_keyboard of a seat.
 class WaylandKeyboard : public PlatformKeyboard
@@ -97,5 +101,7 @@ private:
     /// @brief Listener for keyboard events.
     wl_keyboard_listener m_listener{};
 };
+
+} // namespace mousse
 
 #endif // defined(MOUSSE_PLATFORM_LINUX)

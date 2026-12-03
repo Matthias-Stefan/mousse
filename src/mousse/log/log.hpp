@@ -13,6 +13,9 @@
 #include "mousse/log/log_severity.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Writes severity-tagged messages to the console.
 class Log
 {
@@ -76,3 +79,5 @@ private:
     /// @brief Checks whether the console supports colors.
     static bool console_supports_color();
 };
+
+} // namespace mousse

@@ -19,6 +19,9 @@
 #include "mousse/platform/window/platform_window.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Window backed by a Wayland surface decorated through libdecor.
 class WaylandWindow final : public Window
 {
@@ -82,5 +85,7 @@ private:
     /// @brief @c true after the first configure.
     b8 m_configured = false;
 };
+
+} // namespace mousse
 
 #endif // defined(MOUSSE_PLATFORM_LINUX)

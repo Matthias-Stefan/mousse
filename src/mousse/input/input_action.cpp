@@ -8,7 +8,12 @@
 #include "mousse/input/input_action.hpp"
 
 
+namespace mousse
+{
+
 InputAction::InputAction(InputActionType input_action_type_)
     : m_input_action_type(input_action_type_)
 {
 }
+
+} // namespace mousse

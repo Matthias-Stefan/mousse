@@ -22,6 +22,9 @@
 #include "mousse/platform/window/platform_window.hpp"
 
 
+namespace mousse
+{
+
 libdecor_frame_interface WaylandWindow::s_frame_interface = []
 {
     libdecor_frame_interface frame_interface{};
@@ -199,5 +202,7 @@ WaylandWindow::on_frame_commit([[maybe_unused]] libdecor_frame* frame_, void* us
     auto* self = static_cast<WaylandWindow*>(user_data_);
     wl_surface_commit(self->m_surface);
 }
+
+} // namespace mousse
 
 #endif // defined(MOUSSE_PLATFORM_LINUX)

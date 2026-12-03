@@ -5,9 +5,6 @@
 /// @version 0.1
 /// @date 2026-12-03
 
-#include "mousse/memory/memory_tag.hpp"
-#include "mousse/memory/memory_tag_scope.hpp"
-#include "mousse/platform/input/platform_key_code.hpp"
 #include "mousse/core/platform_detect.hpp"
 #if defined(MOUSSE_PLATFORM_LINUX)
 
@@ -16,8 +13,14 @@
 #include <unistd.h>
 
 #include "mousse/log/log.hpp"
+#include "mousse/memory/memory_tag.hpp"
+#include "mousse/memory/memory_tag_scope.hpp"
 #include "mousse/platform/backends/linux/wayland/wayland_keyboard.hpp"
+#include "mousse/platform/input/platform_key_code.hpp"
 
+
+namespace mousse
+{
 
 std::expected<std::unique_ptr<WaylandKeyboard>, Error>
 WaylandKeyboard::create()
@@ -301,5 +304,7 @@ WaylandKeyboard::wayland_translate_keycode(u32 evdev_code_)
     }
     // clang-format on
 }
+
+} // namespace mousse
 
 #endif // defined(MOUSSE_PLATFORM_LINUX)

@@ -14,6 +14,9 @@
 #include "mousse/core/defines.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Integer id that cannot be mixed up with ids of another @p Tag.
 template <typename Tag>
 struct Id
@@ -26,7 +29,10 @@ struct Id
 
     /// @brief Checks if the id refers to something.
     /// @return @c true if @c value is not @ref invalid_value.
-    [[nodiscard]] constexpr b8 is_valid() const { return value != invalid_value; }
+    [[nodiscard]] constexpr b8 is_valid() const
+    {
+        return value != invalid_value;
+    }
 
     /// @brief Creates an id that was not handed out before for this @p Tag.
     /// @return The new @ref Id.
@@ -40,11 +46,13 @@ struct Id
     constexpr auto operator<=>(const Id&) const = default;
 };
 
+} // namespace mousse
+
 template <typename Tag>
-struct std::hash<Id<Tag>>
+struct std::hash<mousse::Id<Tag>>
 {
-    [[nodiscard]] std::size_t operator()(const Id<Tag>& id_) const noexcept
+    [[nodiscard]] std::size_t operator()(const mousse::Id<Tag>& id_) const noexcept
     {
-        return std::hash<u32>{}(id_.value);
+        return std::hash<mousse::u32>{}(id_.value);
     }
 };

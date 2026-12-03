@@ -12,13 +12,17 @@
 #include <format>
 
 #include "mousse/core/defines.hpp"
-#include "mousse/log/log_severity.hpp"
 #include "mousse/core/platform_detect.hpp"
+#include "mousse/log/log_severity.hpp"
+
 
 #if defined(MOUSSE_PLATFORM_WINDOWS)
-    #include <windows.h>
+#include <windows.h>
 #endif
 
+
+namespace mousse
+{
 
 void
 Log::info(std::string_view message_, std::source_location location_)
@@ -141,3 +145,5 @@ Log::log(std::string_view message_, std::source_location location_, LogSeverity 
     std::fputs("\033[0m", stdout);
 #endif
 }
+
+} // namespace mousse

@@ -14,6 +14,9 @@
 #include "mousse/memory/memory_tag.hpp"
 
 
+namespace mousse
+{
+
 class MemorySystem
 {
 public:
@@ -32,3 +35,5 @@ private:
     static inline constinit std::array<std::atomic<u64>, static_cast<usize>(MemoryTag::Count)>
         s_allocated_bytes{};
 };
+
+} // namespace mousse

@@ -10,6 +10,9 @@
 #include "mousse/core/defines.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Typed reference to a pool slot, made of an index and a generation.
 /// @tparam Tag is the type that distinguishes handles of different pools.
 template <typename Tag>
@@ -56,3 +59,5 @@ struct InvalidHandle
 };
 
 inline constexpr InvalidHandle INVALID_HANDLE{};
+
+} // namespace mousse

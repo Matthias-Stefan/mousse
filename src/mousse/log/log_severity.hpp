@@ -10,6 +10,9 @@
 #include <string_view>
 
 
+namespace mousse
+{
+
 /// @brief The severity of the log message.
 enum class LogSeverity
 {
@@ -101,3 +104,5 @@ to_short_string_capital(LogSeverity severity_)
 
     return "UNK";
 }
+
+} // namespace mousse

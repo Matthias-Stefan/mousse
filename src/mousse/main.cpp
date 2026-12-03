@@ -10,28 +10,29 @@
 #include "mousse/app/app.hpp"
 #include "mousse/engine/engine.hpp"
 
-int main()
+int
+main()
 {
-    auto engine_result =
-        Engine::create({.main_window = {.title = "Mousse Engine", .width = 960, .height = 540}});
+    auto engine_result = mousse::Engine::create(
+        {.main_window = {.title = "Mousse Engine", .width = 960, .height = 540}});
     if (!engine_result)
     {
         return -1;
     }
-    Engine engine = std::move(engine_result.value());
+    mousse::Engine engine = std::move(engine_result.value());
 
-    auto app_result = App::create({.title = "Mousse Engine"});
+    auto app_result = mousse::App::create({.title = "Mousse Engine"});
     if (!app_result)
     {
         return -1;
     }
-    App app = std::move(app_result.value());
+    mousse::App app = std::move(app_result.value());
 
     if (const auto engine_run_result = engine.run(); !engine_run_result)
     {
         return 1;
     }
 
-    Log::success("Process exited with code 0.");
+    mousse::Log::success("Process exited with code 0.");
     return 0;
 }

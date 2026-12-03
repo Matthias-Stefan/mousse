@@ -13,6 +13,8 @@
 #include "mousse/app/app_create_info.hpp"
 #include "mousse/core/error.hpp"
 
+namespace mousse
+{
 
 class App
 {
@@ -33,3 +35,5 @@ static_assert(std::is_nothrow_move_constructible_v<App>);
 static_assert(std::is_nothrow_move_assignable_v<App>);
 static_assert(!std::is_copy_constructible_v<App>);
 static_assert(!std::is_copy_assignable_v<App>);
+
+} // namespace mousse

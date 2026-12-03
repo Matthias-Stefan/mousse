@@ -14,6 +14,9 @@
 #include "mousse/input/input_mapping.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Set of mappings that can be enabled and disabled together.
 class InputMappingGroup
 {
@@ -60,3 +63,5 @@ private:
     /// @brief Whether the mappings are evaluated.
     b8 m_enabled = true;
 };
+
+} // namespace mousse

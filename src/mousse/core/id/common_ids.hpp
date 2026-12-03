@@ -10,5 +10,10 @@
 #include "mousse/core/id/id.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Identifies a registered callback.
 using CallbackId = Id<struct CallbackIdTag>;
+
+} // namespace mousse

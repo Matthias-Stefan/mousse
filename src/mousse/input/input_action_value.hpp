@@ -12,6 +12,9 @@
 #include "mousse/input/input_types.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Value of an input action, its type follows the @ref InputActionType.
 class InputActionValue
 {
@@ -42,3 +45,5 @@ private:
     /// @brief Stored value, the variant index matches the @ref InputActionType.
     std::variant<b8, f32 /*, Vector2D, Vector3D */> m_value{false};
 };
+
+} // namespace mousse

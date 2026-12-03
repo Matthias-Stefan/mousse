@@ -10,29 +10,34 @@
 #include <new>
 
 #include "mousse/core/defines.hpp"
+#include "mousse/core/platform_detect.hpp"
 #include "mousse/memory/memory_system.hpp"
 #include "mousse/memory/memory_tag.hpp"
-#include "mousse/core/platform_detect.hpp"
 
 
 #if defined(MOUSSE_PLATFORM_WINDOWS) && defined(__has_feature)
-    #if __has_feature(address_sanitizer)
-        #define MOUSSE_ASAN_ENABLED 1
-    #endif
+#if __has_feature(address_sanitizer)
+#define MOUSSE_ASAN_ENABLED 1
+#endif
 #endif
 
 #if !defined(MOUSSE_ASAN_ENABLED)
 
+namespace
+{
+
 struct alignas(alignof(std::max_align_t)) MemoryBlockHeader
 {
-    usize size;
-    MemoryTag tag;
+    mousse::usize size;
+    mousse::MemoryTag tag;
 };
 
 static_assert(sizeof(MemoryBlockHeader) % alignof(std::max_align_t) == 0);
 
+} // namespace
 
-void* operator new(std::size_t size_)
+void*
+operator new(std::size_t size_)
 {
     if (size_ == 0)
     {
@@ -52,25 +57,26 @@ void* operator new(std::size_t size_)
         throw std::bad_alloc();
     }
 
-    const MemoryTag tag = MemorySystem::get_active_memory_scope();
+    const mousse::MemoryTag tag = mousse::MemorySystem::get_active_memory_scope();
 
-    #ifdef MOUSSE_DEBUG
-    if (tag == MemoryTag::Untagged)
+#ifdef MOUSSE_DEBUG
+    if (tag == mousse::MemoryTag::Untagged)
     {
         MOUSSE_DEBUG_BREAK();
     }
-    #endif
+#endif
 
     auto* header = static_cast<MemoryBlockHeader*>(block);
     header->size = size_;
     header->tag = tag;
 
-    MemorySystem::track_allocation(tag, size_);
+    mousse::MemorySystem::track_allocation(tag, size_);
 
     return static_cast<unsigned char*>(block) + sizeof(MemoryBlockHeader);
 }
 
-void operator delete(void* pointer_) noexcept
+void
+operator delete(void* pointer_) noexcept
 {
     if (pointer_ == nullptr)
     {
@@ -80,7 +86,7 @@ void operator delete(void* pointer_) noexcept
     auto* block = static_cast<unsigned char*>(pointer_) - sizeof(MemoryBlockHeader);
     auto* header = reinterpret_cast<MemoryBlockHeader*>(block);
 
-    MemorySystem::track_deallocation(header->tag, header->size);
+    mousse::MemorySystem::track_deallocation(header->tag, header->size);
     std::free(block);
 }
 

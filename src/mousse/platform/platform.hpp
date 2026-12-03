@@ -19,6 +19,9 @@
 #include "mousse/platform/window/platform_window.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Is the interface to the operating system (windows, input, events).
 class Platform
 {
@@ -136,3 +139,5 @@ protected:
     /// @brief Keyboard input of the platform.
     std::unique_ptr<PlatformKeyboard> m_keyboard;
 };
+
+} // namespace mousse

@@ -7,6 +7,10 @@
 
 #include "mousse/input/input_action_value.hpp"
 
+
+namespace mousse
+{
+
 InputActionValue::InputActionValue(bool value_)
     : m_value(std::in_place_type<b8>, value_)
 {
@@ -30,3 +34,5 @@ InputActionValue::as_float() const
     const f32* value = std::get_if<f32>(&m_value);
     return value != nullptr ? *value : 0.0f;
 }
+
+} // namespace mousse

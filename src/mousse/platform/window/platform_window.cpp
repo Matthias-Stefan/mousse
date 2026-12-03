@@ -12,6 +12,9 @@
 #include "mousse/log/log.hpp"
 
 
+namespace mousse
+{
+
 void
 Window::set_handle(WindowHandle window_handle_)
 {
@@ -32,3 +35,5 @@ Window::request_close()
         Log::error("window closed callback failed");
     }
 }
+
+} // namespace mousse

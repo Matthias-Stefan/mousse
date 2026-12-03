@@ -8,6 +8,9 @@
 #pragma once
 
 
+namespace mousse
+{
+
 /// @brief Error codes returned by fallible operations.
 enum class Error
 {
@@ -26,3 +29,5 @@ enum class Error
     /// @brief A memory allocation failed.
     OutOfMemory,
 };
+
+} // namespace mousse

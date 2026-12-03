@@ -10,8 +10,11 @@
 #include "mousse/log/log.hpp"
 
 
+namespace mousse
+{
 
-std::expected<App, Error> App::create(AppCreateInfo create_info_)
+std::expected<App, Error>
+App::create(AppCreateInfo create_info_)
 {
     if (create_info_.title.empty())
     {
@@ -28,3 +31,5 @@ App::App(AppCreateInfo create_info_)
     : m_create_info(std::move(create_info_))
 {
 }
+
+} // namespace mousse

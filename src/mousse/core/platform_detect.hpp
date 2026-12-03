@@ -8,6 +8,9 @@
 #pragma once
 
 
+namespace mousse
+{
+
 // clang-format off
 #if defined(_WIN32)
     #define MOUSSE_PLATFORM_WINDOWS 1
@@ -27,3 +30,5 @@
     #define MOUSSE_DEBUG_BREAK() ((void)0)
 #endif
 // clang-format on
+
+} // namespace mousse

@@ -19,6 +19,9 @@
 #include "mousse/platform/window/platform_window.hpp"
 
 
+namespace mousse
+{
+
 Platform::Platform(PlatformCreateInfo create_info_)
     : m_create_info(std::move(create_info_))
 {
@@ -125,3 +128,5 @@ Platform::milk_messages()
     m_keyboard->update();
     return pump_messages();
 }
+
+} // namespace mousse

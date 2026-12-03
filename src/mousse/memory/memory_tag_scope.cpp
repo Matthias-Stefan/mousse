@@ -10,6 +10,9 @@
 #include "mousse/memory/memory_system.hpp"
 
 
+namespace mousse
+{
+
 MemoryTagScope::MemoryTagScope(MemoryTag tag_)
     : m_previous_tag(MemorySystem::get_active_memory_scope())
 {
@@ -20,3 +23,5 @@ MemoryTagScope::~MemoryTagScope()
 {
     MemorySystem::set_active_memory_scope(m_previous_tag);
 }
+
+} // namespace mousse

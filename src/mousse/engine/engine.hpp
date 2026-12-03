@@ -14,9 +14,12 @@
 #include "mousse/core/error.hpp"
 #include "mousse/engine/engine_create_info.hpp"
 #include "mousse/input/input_system.hpp"
-#include "mousse/platform/platform.hpp"
 #include "mousse/memory/memory_system.hpp"
+#include "mousse/platform/platform.hpp"
 
+
+namespace mousse
+{
 
 /// @brief Owns the engine systems and runs the main loop.
 class Engine
@@ -76,3 +79,5 @@ static_assert(std::is_nothrow_move_constructible_v<Engine>);
 static_assert(std::is_nothrow_move_assignable_v<Engine>);
 static_assert(!std::is_copy_constructible_v<Engine>);
 static_assert(!std::is_copy_assignable_v<Engine>);
+
+} // namespace mousse

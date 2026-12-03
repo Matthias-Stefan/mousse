@@ -10,6 +10,9 @@
 #include "mousse/core/defines.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Kind of value an input action produces.
 enum class InputActionType : u8
 {
@@ -37,3 +40,5 @@ enum class InputActionPhase : u8
 
     Count
 };
+
+} // namespace mousse

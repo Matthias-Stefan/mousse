@@ -5,9 +5,8 @@
 /// @version 0.1
 /// @date 2026-11-30
 
+#include "mousse/core/platform_detect.hpp"
 #if defined(MOUSSE_PLATFORM_WINDOWS)
-
-#include "mousse/platform/backends/windows/windows_platform.hpp"
 
 #include <memory>
 #include <winuser.h>
@@ -15,11 +14,15 @@
 #include "mousse/log/log.hpp"
 #include "mousse/memory/memory_tag.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"
+#include "mousse/platform/backends/windows/windows_platform.hpp"
 #include "mousse/platform/backends/windows/windows_window.hpp"
 #include "mousse/platform/platform.hpp"
 #include "mousse/platform/platform_create_info.hpp"
 #include "mousse/platform/window/platform_window.hpp"
 
+
+namespace mousse
+{
 
 /// @brief Name of the registered Win32 window class.
 constexpr const wchar_t* WINDOW_CLASS_NAME = L"MousseWindowClass";
@@ -295,5 +298,7 @@ win32_translate_scancode(u32 scancode_, bool is_extended_)
     }
     // clang-format on
 }
+
+} // namespace mousse
 
 #endif // defined(MOUSSE_PLATFORM_WINDOWS)

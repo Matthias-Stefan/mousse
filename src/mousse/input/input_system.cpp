@@ -21,6 +21,9 @@
 #include "mousse/memory/memory_tag.hpp"
 
 
+namespace mousse
+{
+
 std::expected<void, Error>
 InputSystem::update(const PlatformKeyboard& keyboard_)
 {
@@ -195,3 +198,5 @@ InputSystem::remove_input_binding(InputBindingHandle& binding_handle_)
 
     return {};
 }
+
+} // namespace mousse

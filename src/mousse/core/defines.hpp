@@ -13,6 +13,10 @@
 
 #include "mousse/core/platform_detect.hpp"
 
+
+namespace mousse
+{
+
 using u8 = std::uint8_t;
 inline constexpr u8 U8_MIN = std::numeric_limits<u8>::min();
 inline constexpr u8 U8_MAX = std::numeric_limits<u8>::max();
@@ -56,6 +60,8 @@ inline constexpr f64 F64_MAX = std::numeric_limits<f64>::max();
 using b8 = bool;
 using usize = std::size_t;
 
+} // namespace mousse
+
 #define MOUSSE_CONCAT_INNER(left, right) left##right
 
 /// @brief Pastes two tokens together, after expanding macro arguments.
@@ -86,13 +92,15 @@ using usize = std::size_t;
         }                                                                                          \
     } while (0)
 
+// clang-format off
 #if defined(MOUSSE_DEBUG)
-/// @brief Forces a function to be inlined, only a plain @c inline in debug builds.
-#define MOUSSE_INLINE_HINT inline
+    /// @brief Forces a function to be inlined, only a plain @c inline in debug builds.
+    #define MOUSSE_INLINE_HINT inline
 #elif defined(_MSC_VER) && !defined(__clang__)
-/// @brief Forces a function to be inlined, only a plain @c inline in debug builds.
-#define MOUSSE_INLINE_HINT __forceinline
+    /// @brief Forces a function to be inlined, only a plain @c inline in debug builds.
+    #define MOUSSE_INLINE_HINT __forceinline
 #else
-/// @brief Forces a function to be inlined, only a plain @c inline in debug builds.
-#define MOUSSE_INLINE_HINT inline __attribute__((always_inline))
+    /// @brief Forces a function to be inlined, only a plain @c inline in debug builds.
+    #define MOUSSE_INLINE_HINT inline __attribute__((always_inline))
 #endif
+// clang-format on

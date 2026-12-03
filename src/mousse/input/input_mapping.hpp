@@ -11,6 +11,9 @@
 #include "mousse/platform/input/platform_key_code.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Maps a key to the input action it triggers.
 class InputMapping
 {
@@ -46,3 +49,5 @@ private:
     /// @brief Mapped key.
     KeyCode m_key_code;
 };
+
+} // namespace mousse

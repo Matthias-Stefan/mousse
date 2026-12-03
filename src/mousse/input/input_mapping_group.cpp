@@ -13,6 +13,9 @@
 #include "mousse/memory/memory_tag.hpp"
 
 
+namespace mousse
+{
+
 std::expected<InputMappingHandle, Error>
 InputMappingGroup::add_input_mapping(InputActionHandle action_handle_, KeyCode key_code_)
 {
@@ -31,3 +34,5 @@ InputMappingGroup::remove_input_mapping(InputMappingHandle& mapping_handle_)
 
     return {};
 }
+
+} // namespace mousse

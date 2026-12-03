@@ -12,6 +12,9 @@
 #include "mousse/core/defines.hpp"
 
 
+namespace mousse
+{
+
 // clang-format off
 
 /// @brief Physical keyboard key, independent of the keyboard layout.
@@ -66,3 +69,5 @@ enum class KeyCode : u16
 [[nodiscard]] std::string_view get_physical_key_name(KeyCode key_code_);
 
 // clang-format on
+
+} // namespace mousse

@@ -10,7 +10,12 @@
 #include <string>
 
 
+namespace mousse
+{
+
 struct AppCreateInfo
 {
     std::string title;
 };
+
+} // namespace mousse

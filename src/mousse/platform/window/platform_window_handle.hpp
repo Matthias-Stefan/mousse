@@ -8,7 +8,14 @@
 #pragma once
 
 #include "mousse/core/handle.hpp"
+
+
+namespace mousse
+{
+
 class Window;
 
 /// @brief Handle to a @ref Window.
 using WindowHandle = Handle<Window>;
+
+} // namespace mousse

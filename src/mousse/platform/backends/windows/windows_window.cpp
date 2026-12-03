@@ -5,13 +5,16 @@
 /// @version 0.1
 /// @date 2026-11-30
 
+#include "mousse/core/platform_detect.hpp"
 #if defined(MOUSSE_PLATFORM_WINDOWS)
-
-#include "mousse/platform/backends/windows/windows_window.hpp"
 
 #include "mousse/log/log.hpp"
 #include "mousse/memory/memory_tag_scope.hpp"
+#include "mousse/platform/backends/windows/windows_window.hpp"
 
+
+namespace mousse
+{
 
 std::expected<std::unique_ptr<Window>, Error>
 WindowsWindow::create(
@@ -115,5 +118,7 @@ WindowsWindow::window_procedure(HWND window_handle_, UINT message_, WPARAM wpara
             return DefWindowProcW(window_handle_, message_, wparam_, lparam_);
     }
 }
+
+} // namespace mousse
 
 #endif // defined(MOUSSE_PLATFORM_WINDOWS)

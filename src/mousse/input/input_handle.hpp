@@ -9,6 +9,10 @@
 
 #include "mousse/core/handle.hpp"
 
+
+namespace mousse
+{
+
 class InputAction;
 class InputMapping;
 class InputMappingGroup;
@@ -25,3 +29,5 @@ using InputMappingGroupHandle = Handle<InputMappingGroup>;
 
 /// @brief Handle to an @ref InputBinding.
 using InputBindingHandle = Handle<InputBinding>;
+
+} // namespace mousse

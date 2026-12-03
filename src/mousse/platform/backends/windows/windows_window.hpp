@@ -18,6 +18,9 @@
 #include "mousse/platform/window/platform_window.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Window backed by a Win32 window handle.
 class WindowsWindow final : public Window
 {
@@ -53,5 +56,7 @@ private:
     /// @brief Win32 window handle, @c nullptr until the native window is created.
     HWND m_window_handle = nullptr;
 };
+
+} // namespace mousse
 
 #endif // defined(MOUSSE_PLATFORM_WINDOWS)

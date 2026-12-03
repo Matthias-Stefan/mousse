@@ -7,7 +7,6 @@
 
 #pragma once
 
-#include "mousse/platform/backends/linux/wayland/wayland_keyboard.hpp"
 #include "mousse/core/platform_detect.hpp"
 #if defined(MOUSSE_PLATFORM_LINUX)
 
@@ -19,6 +18,7 @@
 #include <xdg-shell-client-protocol.h>
 
 #include "mousse/core/error.hpp"
+#include "mousse/platform/backends/linux/wayland/wayland_keyboard.hpp"
 #include "mousse/platform/platform.hpp"
 #include "mousse/platform/window/platform_window.hpp"
 
@@ -29,6 +29,9 @@ struct wl_seat;
 struct wl_surface;
 struct xdg_wm_base;
 
+
+namespace mousse
+{
 
 class WaylandPlatform final : public Platform
 {
@@ -111,5 +114,7 @@ private:
     /// @brief Keyboard input of the seat.
     WaylandKeyboard* m_wayland_keyboard = nullptr;
 };
+
+} // namespace mousse
 
 #endif // defined(MOUSSE_PLATFORM_LINUX)

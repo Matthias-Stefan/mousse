@@ -20,6 +20,9 @@
 #include "mousse/memory/memory_tag_scope.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Slot storage that hands out generation-checked handles to values of type @c T.
 /// @tparam T is the type of the stored values.
 /// @tparam Tag is the type that distinguishes the handles of this pool, defaults to @c T.
@@ -169,3 +172,5 @@ HandlePool<T, Tag>::clear()
         m_free_indices.push_back(static_cast<u32>(slot_index));
     }
 }
+
+} // namespace mousse

@@ -20,6 +20,9 @@
 #include "mousse/platform/input/platform_keyboard.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Owns input actions, mapping groups and bindings.
 class InputSystem
 {
@@ -112,3 +115,5 @@ private:
     /// @brief Registered bindings.
     HandlePool<InputBinding> m_input_bindings{};
 };
+
+} // namespace mousse

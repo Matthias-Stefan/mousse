@@ -7,6 +7,10 @@
 
 #include "mousse/platform/input/platform_key_code.hpp"
 
+
+namespace mousse
+{
+
 std::string_view
 get_physical_key_name(KeyCode key_code_)
 {
@@ -148,3 +152,5 @@ get_physical_key_name(KeyCode key_code_)
 
     return "Unknown";
 }
+
+} // namespace mousse

@@ -12,6 +12,9 @@
 #include "mousse/log/log.hpp"
 
 
+namespace mousse
+{
+
 void
 PlatformKeyboard::update()
 {
@@ -79,3 +82,5 @@ PlatformKeyboard::is_valid_key_code(KeyCode key_code_)
 
     return true;
 }
+
+} // namespace mousse

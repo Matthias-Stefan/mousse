@@ -10,6 +10,9 @@
 #include "mousse/core/defines.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Identifies the system an allocation belongs to.
 enum class MemoryTag : u8
 {
@@ -27,3 +30,5 @@ enum class MemoryTag : u8
 
     Count
 };
+
+} // namespace mousse

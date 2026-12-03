@@ -10,6 +10,9 @@
 #include "mousse/input/input_types.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Description of an input action: what kind of value it produces.
 class InputAction
 {
@@ -89,3 +92,5 @@ private:
     /// @brief Whether the action was active in the last frame.
     b8 m_was_active = false;
 };
+
+} // namespace mousse

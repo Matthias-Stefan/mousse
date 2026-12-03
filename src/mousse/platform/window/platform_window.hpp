@@ -16,6 +16,9 @@
 #include "mousse/platform/window/platform_window_handle.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Called when a window requests to close.
 using WindowClosedCallback = std::function<std::expected<void, Error>(WindowHandle)>;
 
@@ -72,3 +75,5 @@ private:
     /// @brief Notifies the platform about a close request.
     WindowClosedCallback m_close_callback;
 };
+
+} // namespace mousse

@@ -12,6 +12,9 @@
 #include "mousse/platform/input/platform_key_code.hpp"
 
 
+namespace mousse
+{
+
 /// @brief Is the raw keyboard state of the current and the previous frame.
 class PlatformKeyboard
 {
@@ -51,3 +54,5 @@ private:
     std::array<bool, static_cast<usize>(KeyCode::Count)> m_current_state{false};
     std::array<bool, static_cast<usize>(KeyCode::Count)> m_previous_state{false};
 };
+
+} // namespace mousse
